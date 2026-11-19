@@ -8,6 +8,7 @@ import { ArrowRight, Calendar, Cast, ChevronDown, Clock, Filter, Lock, MapPin, P
 import MenuLateral from "@/app/components/menuLateral/menuLateral";
 import { ConfirmDialog, EditRow, Modal, ViewRow } from "@/app/components/ui/Modal";
 import { dateTile, untilLabel, whenLong, whenShort } from "@/app/utils/date";
+import { onCardClick } from "@/app/components/ui/PageParts";
 import api from "../../api/api";
 
 import "react-toastify/dist/ReactToastify.css";
@@ -219,7 +220,7 @@ export default function Eventos() {
                   const tile = dateTile(e.data_inicio);
                   const tag = tagDe(e);
                   return (
-                    <article key={e.id_evento} className="card xc">
+                    <article key={e.id_evento} className="card xc clickable" onClick={onCardClick(() => abrirDetalhes(e))}>
                       <div className="ev-row">
                         <div className="dtile"><b>{tile.dia}</b><small>{tile.mes}</small></div>
                         <div className="ev-body">

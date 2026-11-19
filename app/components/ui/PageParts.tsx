@@ -120,6 +120,18 @@ export function initials(nome?: string | null) {
   return ((partes[0][0] || '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase();
 }
 
+// Cartão inteiro clicável com o mouse. O botão "Ver detalhes" continua sendo o caminho pelo
+// teclado e por leitores de tela; cliques em botões/links internos (ex.: excluir) e seleção de
+// texto não abrem os detalhes.
+// Use com a classe "clickable" no cartão (cursor de mão).
+export function onCardClick(abrir: () => void) {
+  return (event: React.MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest('button, a, input, select, textarea, label')) return;
+    if (window.getSelection()?.toString()) return;
+    abrir();
+  };
+}
+
 // Mensagem de erro da API, quando houver.
 export function apiMessage(error: unknown, fallback: string) {
   const data = (error as { response?: { data?: { message?: string } } })?.response?.data;

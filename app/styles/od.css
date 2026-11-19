@@ -5,6 +5,13 @@
 .t1{font-family:var(--font-poppins),sans-serif;font-weight:700}
 .t3{font-family:var(--font-poppins),sans-serif;font-weight:600}
 .t2{font-family:var(--font-nunito),sans-serif;font-weight:700}
+/* Base do design: Nunito em tudo; nas telas novas (conteúdo, acesso e modais) também peso 700 e cor padrão. */
+body{font-family:var(--font-nunito),system-ui,sans-serif}
+.wrap,.au,.mx-ov,.mpage{font-family:var(--font-nunito),system-ui,sans-serif;font-weight:700;color:var(--txt);-webkit-font-smoothing:antialiased}
+/* O Tailwind v4 deixa botões com cursor padrão; no sistema tudo que é clicável mostra a mãozinha. */
+button:not(:disabled),[role=button],[role=tab],select,summary,label:has(> input[type=checkbox]),label:has(> input[type=radio]){cursor:pointer}
+button:disabled{cursor:not-allowed}
+.clickable{cursor:pointer}
 .i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;display:block}
 .i.s18{width:18px;height:18px}
 .i.s20{width:20px;height:20px}
@@ -456,3 +463,89 @@ select.au-in{padding-right:12px}
   .ed-r{grid-template-columns:20px minmax(0,1fr);row-gap:6px}
   .ed-r > :nth-child(n+3){grid-column:2}
 }
+
+/* Apresentação (telão): estilos próprios da tela no design */
+.tv{position:relative;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column;padding:clamp(20px,2.6vw,56px) clamp(24px,3.4vw,72px);background:#fff;color:#0f172a;font-family:var(--font-nunito),sans-serif;overflow:hidden}
+.tv-top{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.tv-brand{display:flex;align-items:center;gap:14px;min-width:0}
+.tv-logo{display:grid;place-items:center;flex:0 0 auto;width:clamp(44px,3.6vw,72px);height:clamp(44px,3.6vw,72px);border-radius:14px;background:#5271FF;color:#fff}
+.tv-logo .i{width:55%;height:55%}
+.tv-ig{font:700 clamp(20px,1.9vw,40px)/1.2 var(--font-poppins),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-r{display:flex;align-items:center;gap:16px}
+.tv-sec{font:800 clamp(18px,1.6vw,34px) var(--font-nunito),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#3f5ee6;white-space:nowrap}
+.tv-x{display:grid;place-items:center;width:56px;height:56px;border-radius:14px;background:#f1f5f9;color:#334155}
+.tv-slide{flex:1;display:flex;min-height:0;padding:clamp(20px,3vh,48px) 0}
+.tv .tag{padding:8px 18px;font-size:clamp(20px,1.8vw,38px)}
+.tv .tag-loc{background:#eef1ff;color:#3b52c4}
+.tv .tag-mat{background:#3f5ee6;color:#fff}
+.tv-evento{align-items:center;gap:clamp(32px,4vw,96px)}
+.tv-dt{flex:0 0 auto;width:clamp(180px,17vw,360px);height:clamp(200px,19vw,400px);border-radius:clamp(24px,2.4vw,48px);background:#3f5ee6;color:#fff}
+.tv-dt b{font-size:clamp(96px,9vw,200px)}
+.tv-dt small{margin-top:8px;font-size:clamp(28px,2.6vw,56px);letter-spacing:.1em}
+.tv-ev-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(12px,1.8vh,28px)}
+.tv-chips{display:flex;flex-wrap:wrap;gap:12px}
+.tv-pill{display:inline-flex;align-items:center;padding:8px 18px;border-radius:999px;background:#0f172a;color:#fff;font:800 clamp(20px,1.8vw,38px) var(--font-nunito),sans-serif}
+.tv-nome{font:700 clamp(56px,min(6.2vw,11vh),150px)/1.05 var(--font-poppins),sans-serif;letter-spacing:-.02em}
+.tv-meta{display:flex;align-items:center;gap:16px;font-size:clamp(28px,min(2.9vw,5vh),68px);color:#334155}
+.tv-meta .i{width:1em;height:1em;color:#5271FF}
+.tv-agenda{flex-direction:column;gap:clamp(14px,2.2vh,36px)}
+.tv-h1{font:700 clamp(44px,min(4.6vw,8vh),110px)/1.1 var(--font-poppins),sans-serif;letter-spacing:-.02em}
+.tv-rows{display:flex;flex-direction:column;gap:clamp(10px,1.4vh,24px)}
+.tv-row{display:flex;align-items:center;gap:clamp(18px,2vw,40px);padding:clamp(10px,1.3vh,24px) clamp(16px,1.6vw,32px);border:1px solid #e2e8f0;border-radius:20px;background:#f8fafc}
+.tv-row .dtile{flex:0 0 auto;width:clamp(72px,6.4vw,150px);height:clamp(76px,6.8vw,160px);border-radius:16px;background:#eff6ff;color:#3f5ee6}
+.tv-row .dtile b{font-size:clamp(32px,3.2vw,72px)}
+.tv-row .dtile small{font-size:clamp(16px,1.4vw,30px)}
+.tv-row-b{flex:1;min-width:0}
+.tv-row-n{font:700 clamp(28px,min(2.8vw,5vh),64px)/1.2 var(--font-poppins),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-row-m{margin-top:4px;font-size:clamp(20px,min(2vw,3.6vh),46px);color:#475569}
+.tv-aviso{flex-direction:column;justify-content:center;align-items:flex-start;gap:clamp(16px,2.4vh,36px)}
+.tv-ico{display:grid;place-items:center;width:clamp(72px,6.4vw,140px);height:clamp(72px,6.4vw,140px);border-radius:24px;background:#3f5ee6;color:#fff}
+.tv-ico .i{width:50%;height:50%}
+.tv-av-t{font:700 clamp(52px,min(5.6vw,10vh),140px)/1.1 var(--font-poppins),sans-serif;letter-spacing:-.02em}
+.tv-av-x{max-width:30ch;font-size:clamp(30px,min(3vw,5.4vh),72px);line-height:1.4;color:#334155}
+.tv-foot{display:flex;align-items:center;gap:24px}
+.tv-prog{flex:1;display:flex;gap:8px}
+.tv-seg{flex:1;height:6px;border-radius:3px;background:#e2e8f0;overflow:hidden}
+.tv-seg i{display:block;height:100%;border-radius:3px;background:#5271FF}
+.tv-ctl{display:flex;gap:10px}
+.tv-ctl button{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:14px;background:#f1f5f9;color:#334155}
+.tv-ctl button:hover,.tv-x:hover{background:#e2e8f0;color:#0f172a}
+.tv-ctl .i{width:26px;height:26px}
+@media (max-width:700px){.tv-evento{flex-direction:column;align-items:flex-start}.tv-dt{width:140px;height:150px}.tv-dt b{font-size:72px}.tv-ig{display:none}.tv-foot{flex-direction:column;align-items:stretch}.tv-ctl{justify-content:center}}
+/* Apresentação: textos longos não empurram os controles para fora da tela. */
+.tv-nome,.tv-av-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.tv-av-x{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}
+
+/* App do obreiro (celular): moldura do design (.phone/.mtop/.mnav) adaptada à tela real. */
+.mpage{min-height:100dvh;display:flex;flex-direction:column;background:#f3f4f6}
+.mtop{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}
+.mtop img{width:40px;height:40px;border-radius:12px}
+.mtop a{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--azul);box-shadow:0 1px 2px #0000000d}
+.mtop a[aria-current=page]{background:var(--azul-50)}
+.mbody{flex:1;width:100%;max-width:1024px;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:20px 16px calc(108px + env(safe-area-inset-bottom))}
+.mnav{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 4px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;box-shadow:0 -4px 16px #0f172a12}
+.mnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:60px;border-radius:12px;color:#64748b;font-size:11px}
+.mnav a.on{background:var(--azul-50);color:var(--azul)}
+.mtitle{font:700 30px/1.15 var(--font-poppins),sans-serif;color:#000;letter-spacing:-.025em}
+@media (min-width:1024px){
+  .mtop{padding-left:max(16px,calc((100% - 992px) / 2));padding-right:max(16px,calc((100% - 992px) / 2))}
+  .mbody{padding:28px 24px 120px}
+}
+/* Início do obreiro */
+.mc h4{display:flex;align-items:center;gap:10px;font:600 18px var(--font-poppins),sans-serif;color:#000}
+.mc .l{margin-top:16px;color:#5271FF;font-size:14px}
+.mc .v{margin-top:4px;font-size:24px;color:#000}
+.mc a{display:inline-flex;align-items:center;gap:4px;margin-top:16px;color:#5271FF;font-size:14px}
+/* Busca do celular: abre a pesquisa num modal */
+.mbusca{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#64748b;font:700 15px var(--font-nunito),sans-serif;text-align:left;min-width:0}
+.mbusca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Configurações do obreiro: lista de opções */
+.mopt{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid #f1f5f9;background:#fff;text-align:left;font:700 15px var(--font-nunito),sans-serif;color:#0f172a}
+.mopt:last-child{border-bottom:0}
+.mopt:hover{background:#eff6ff}
+.mopt small{display:block;font-size:13px;color:#64748b}
+.mopt.red,.mopt.red small{color:#b91c1c}
+.mopt > .i{flex:0 0 40px;width:40px;height:40px;padding:9px;border-radius:12px;background:#eff6ff;color:#3f5ee6}
+.mopt.red > .i{background:#fef2f2;color:#dc2626}
+.mopt.dead{cursor:default}
+.mopt.dead:hover{background:#fff}

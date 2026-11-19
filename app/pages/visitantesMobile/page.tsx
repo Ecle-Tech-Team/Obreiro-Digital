@@ -1,399 +1,141 @@
-'use client'
-import { AddButton, AppModal, PageTitle } from '@/app/components/shared/MemberStyle';
-import React, { useState, useEffect } from 'react'
-import { UserRound, X } from 'lucide-react'
-import { format } from 'date-fns';
-import MenuInferior from '@/app/components/menuInferior/menuInferior'
-import MenuSuperior from '@/app/components/menuSuperior/menuSuperior'
-import api from '../../api/api';
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { parseDateOnly } from "@/app/utils/date";
+"use client";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { Calendar, Church, Plus, UserRound, Users } from "lucide-react";
 
+import { MobileShell, MobileTitle } from "@/app/components/mobile/MobileParts";
+import { apiMessage } from "@/app/components/ui/PageParts";
+import { EditRow, Modal } from "@/app/components/ui/Modal";
+import { brDate } from "@/app/utils/date";
+import api from "@/app/api/api";
 
-interface Membro {
-    id_membro: number;
-    nome: string;
-};
+interface Visitante {
+  id_visitante: number;
+  nome: string;
+  cristao?: "Sim" | "Não" | null;
+  data_visita: string;
+  congregacao?: string | null;
+}
+type Membro = { id_membro: number; nome: string };
+type Igreja = { id_igreja: number; nome: string };
 
-interface Igreja {
-    id_igreja: number;
-    nome: string;
-};
+const Vazio = () => <span aria-hidden="true" />;
+const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const vazio = { nome: "", cristao: "", convidado: "", data: "", congregacao: "", ministerio: "", igreja: "" };
 
-interface User {
-    id_user: number;
-    id_igreja: number;
+export default function VisitantesMobile() {
+  const [visitantes, setVisitantes] = useState<Visitante[]>([]);
+  const [carregado, setCarregado] = useState(false);
+  const [membros, setMembros] = useState<Membro[]>([]);
+  const [igrejas, setIgrejas] = useState<Igreja[]>([]);
+  const [novo, setNovo] = useState(false);
+  const [d, setD] = useState(vazio);
+  const [enviando, setEnviando] = useState(false);
+
+  const carregar = useCallback(async () => {
+    try {
+      const { data } = await api.get(`/visitante/${sessionStorage.getItem("id_igreja")}`);
+      setVisitantes(Array.isArray(data) ? data : []);
+    } catch {
+      setVisitantes([]); // a API responde 404 quando ainda não há visitantes
+    } finally {
+      setCarregado(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void carregar();
+    api.get("/visitante/membros").then(({ data }) => setMembros(Array.isArray(data) ? data : [])).catch(() => {});
+    api.get("/visitante/igreja").then(({ data }) => setIgrejas(Array.isArray(data) ? data : [])).catch(() => {});
+  }, [carregar]);
+
+  // Visitas mais recentes primeiro.
+  const lista = useMemo(() => [...visitantes].sort((a, b) => String(b.data_visita).localeCompare(String(a.data_visita)) || b.id_visitante - a.id_visitante), [visitantes]);
+
+  const set = (k: keyof typeof vazio) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD((x) => ({ ...x, [k]: e.target.value }));
+  const abrirNovo = () => { setD({ ...vazio, data: hoje(), igreja: sessionStorage.getItem("id_igreja") || "" }); setNovo(true); };
+
+  const cadastrar = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!d.nome.trim()) return void toast.warn("Informe o nome do visitante.", { position: "top-center" });
+    if (!d.cristao) return void toast.warn("Informe se o visitante é cristão.", { position: "top-center" });
+    if (!d.data) return void toast.warn("Informe a data da visita.", { position: "top-center" });
+    setEnviando(true);
+    try {
+      await api.post("/visitante", {
+        nome: d.nome.trim(),
+        cristao: d.cristao,
+        data_visita: d.data,
+        congregacao: d.congregacao.trim() || null,
+        ministerio: d.ministerio.trim() || null,
+        convidado_por: d.convidado ? Number(d.convidado) : null,
+        id_igreja: Number(d.igreja || sessionStorage.getItem("id_igreja")),
+      });
+      setNovo(false);
+      toast.success("Visitante cadastrado com sucesso!", { position: "top-center", autoClose: 1500 });
+      await carregar();
+    } catch (error) {
+      toast.error(apiMessage(error, "Não foi possível cadastrar o visitante."), { position: "top-center", autoClose: 4000 });
+    } finally {
+      setEnviando(false);
+    }
   };
 
-  interface Visitante {
-    id_visitante: number;
-    nome: string;
-    congregacao: string;
-    data_visita: string; 
-}
-export default function visitantesMobile() {
-
-    const [nome, setNome] = useState<string>('')
-    const [cristao, setCristao] = useState<string>('')
-    const [dataVisita, setDataVisita] = useState<string>('');
-    const [congregacao, setCongregacao] = useState<string>('')
-    const [ministerio, setMinisterio] = useState<string>('')
-    const [convidadoPor, setConvidadoPor] = useState<number | string>(0);
-    const [nomeIgreja, setNomeIgreja] = useState<number>(0)
-
-    const [membros, setMembros] = useState<Membro[]>([]); 
-
-    useEffect(() => {
-        const fetchMembers = async () => {
-            try {
-                const response = await api.get('/visitante/membros'); // 
-            setMembros(response.data);
-        } catch (error) {
-            console.error('Error fetching members:', error);
-        }
-    };    
-        fetchMembers();
-    }, []);    
-
-    const [visitantes, setVisitantes] = useState<Visitante[]>([]);
-
-    const [user, setUser] = useState<User | null>(null);
-    useEffect(() => {
-        const fetchUserData = async () => {
-          try {        
-            const userResponse = await api.get('/cadastro');
-            setUser(userResponse.data);
-
-            if (userResponse.data && userResponse.data.id_igreja) {
-              const visitanteResponse = await api.get(`/visitante/${userResponse.data.id_igreja}`);
-              setVisitantes(visitanteResponse.data);
-            }
-          } catch (error) {
-            console.error('Error fetching user data:', error);
-          }
-        };
-
-        fetchUserData();
-      }, []);
-
-    useEffect(() => {
-        const fetchVisitantes = async () => {
-            try {
-                const userResponse = await api.get('/cadastro');
-                const response = await api.get(`/visitante/${userResponse.data.id_igreja}`)
-                const sortedVisitantes = response.data.sort((a: { data_visita: string; }, b: { data_visita: string; }) => {
-                    const dateA = new Date(a.data_visita as string);
-                    const dateB = new Date(b.data_visita as string);                      
-                    return dateB.getTime() - dateA.getTime();
-                });               
-
-                const visitantesWithAdjustedDate = sortedVisitantes.map((visitante: { data_visita: string | number | Date; }) => (
-                    { ...visitante, data_visita: String(visitante.data_visita).slice(0, 10) }
-                ));
-
-                setVisitantes(visitantesWithAdjustedDate);
-            } catch (error) {
-                console.error('Error fetching visitantes:', error);
-            }
-        };
-
-        fetchVisitantes();
-    }, []);
-
-    const [igreja, setIgreja] = useState<Igreja[]>([]);
-
-    useEffect(() => {
-        const fetchIgrejas = async () => {
-        try {
-            const response = await api.get('/visitante/igreja');
-            setIgreja(response.data);
-        } catch (error) {
-            console.error('Error fetching igrejas:', error);
-        }
-        };
-
-        fetchIgrejas()
-    }, []);
-
-    const [modalIsOpen, setModalIsOpen] = useState(false);
-
-    const openModal = () => {
-        setModalIsOpen(true);
-    };
-
-    const closeModal = () => {
-        setModalIsOpen(false);
-    };
-
-    const notifyTypingError = () => {
-        toast.error('O nome não pode conter caracteres especiais.', {
-          position: "top-center",
-          autoClose: 1500,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "colored",
-        });
-      }
-
-      const notifyTypingErrorSpecial = () => {
-        toast.error('O nome contém caracteres inválidos.', {
-          position: "top-center",
-          autoClose: 1500,
-          hideProgressBar: false,
-          closeOnClick: true,
-          pauseOnHover: true,
-          draggable: true,
-          progress: undefined,
-          theme: "colored",
-        });
-      }
-
-      async function handleRegister(event: React.FormEvent) {
-        event.preventDefault();        
-
-        const specialCharactersRegex = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
-        const invalidCharactersRegex = /[^a-zA-Z\s]/;
-
-        const notifySuccess = () => {
-          toast.success('Visitante cadastrado com sucesso!', {
-            position: "top-center",
-            autoClose: 1500,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "colored",
-            });
-        }
-
-        const notifyWarn = () => {
-          toast.warn('Todos os campos devem ser preenchidos!', {
-            position: "top-center",
-            autoClose: 1500,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "colored",
-            });
-        }
-
-        const notifyError = () => {
-          toast.error('Erro no cadastro, Tente novamente.', {
-            position: "top-center",
-            autoClose: 1500,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-            theme: "colored",
-          });
-        }
-
-        try{
-          if(nome === "" || (cristao === "Sim" && (congregacao === "" || ministerio === "")) || dataVisita === "" || convidadoPor === 0 || nomeIgreja === 0) {
-              notifyWarn();
-              return;
-          } else if (specialCharactersRegex.test(nome)) {
-            notifyTypingError();
-            return;
-          } else if (invalidCharactersRegex.test(nome)) {
-            notifyTypingErrorSpecial();
-            return;
-          } else {
-            const data = {              
-              nome,
-              cristao,
-              data_visita: dataVisita,
-              congregacao,
-              ministerio,
-              convidado_por: convidadoPor,
-              id_igreja: nomeIgreja
-            }           
-
-            const response = await api.post('/visitante', data)           
-
-            notifySuccess();
-
-            setTimeout(() => {
-               window.location.reload();
-            }, 1500);
-          }
-        } catch{
-          notifyError();
-        }
-    }  
-
   return (
-    <main className="mobile-page">
-        <div>
-            <div>
-                <MenuSuperior/>
-                <MenuInferior/>
+    <MobileShell aba="visitantes" after={<ToastContainer />}>
+      <MobileTitle titulo="Visitantes" />
+      <button type="button" className="btn-add" onClick={abrirNovo}><Plus className="i s20" aria-hidden="true" />Novo Visitante</button>
+
+      {carregado && lista.length === 0 ? (
+        <p className="card empty">Nenhum visitante registrado ainda.</p>
+      ) : (
+        <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+          {lista.map((v) => (
+            <div key={v.id_visitante} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderBottom: "1px solid #f1f5f9" }}>
+              <span style={{ display: "grid", placeItems: "center", width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: "#eff6ff", color: "#5271FF" }}><UserRound className="i" aria-hidden="true" /></span>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <h4 className="t1" style={{ fontSize: 17, color: "#000", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.nome}</h4>
+                <p style={{ fontSize: 14, color: "#000", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.congregacao || (v.cristao === "Sim" ? "Cristão" : "Não frequenta igreja")}</p>
+              </div>
+              <span style={{ fontSize: 15, color: "#000" }}>{brDate(v.data_visita).slice(0, 5)}</span>
             </div>
-
-            <div>
-                <div className='mobile-list-header'>
-                    <PageTitle>Visitantes</PageTitle>
-
-                    <AddButton onClick={openModal}>Novo Visitante</AddButton>
-                </div>
-            </div>
-
-            <div className='px-4'>
-                <div className='bg-white shadow-xl rounded-xl mt-5 w-full min-w-0 max-h-[65vh] overflow-y-auto'>
-                {visitantes.map((visitante) => (
-                        <div key={visitante.id_visitante} className='flex min-w-0 gap-3 p-4'>
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-azul"><UserRound size={22} aria-hidden="true" /></span>
-                            <div className='min-w-0 flex-1'>
-                                <h4 className='text1 text-black text-lg leading-5'>{visitante.nome}</h4>
-                                <p className='text2 text-black relative bottom-1.5'>{visitante.congregacao}</p>
-                            </div>
-                            <h4 className='ml-auto shrink-0 self-center text2 text-black'>{format(parseDateOnly(visitante.data_visita), 'dd/MM')}</h4>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <ToastContainer />
-            <AppModal
-                className="responsive-modal"
-                isOpen={modalIsOpen} 
-                onRequestClose={closeModal}
-                contentLabel="Novo Visitante +"
-            >
-                <div className='od-modal-surface flex flex-col !p-0'>
-                    <div className='sticky top-0 z-10 flex items-center justify-between gap-3 bg-azul px-5 py-4'>
-                        <h2 className='text1 text-xl text-white sm:text-2xl'>Novo Visitante</h2>
-                        <button type='button' onClick={closeModal} aria-label='Fechar modal' className='flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/20'>
-                            <X size={22} aria-hidden='true' />
-                        </button>
-                    </div>
-                    <div className='grid min-w-0 gap-4 p-5 sm:p-6'>
-
-                    <div className='flex min-w-0 flex-col gap-1'>
-                        <label className='text1 text-sm text-gray-700'>Nome</label>
-
-                        <input 
-                            type="text" 
-                            className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                            placeholder='Digite o Nome...'
-                            value={nome}
-                            onChange={(e) => setNome(e.target.value)}   
-                            maxLength={150}                 
-                            required 
-                        />
-                    </div>
-
-                    <div className='flex min-w-0 flex-col gap-1'>
-                        <label className='text1 text-sm text-gray-700'>Convidado Por</label>
-
-                        <select                              
-                            className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                            value={convidadoPor}
-                            onChange={(e) => setConvidadoPor(Number(e.target.value))}                
-                            required 
-                        >
-                            <option value={0} disabled>Selecione um membro</option>
-                            <option value={'Sem Membro'}>Sem Membro</option>                            
-                            {membros.map((membro) => (
-                                <option key={membro.id_membro} value={membro.id_membro}>
-                                    {membro.nome}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className='grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2'>
-                        <div className='flex min-w-0 flex-col gap-1'>
-                            <label className='text1 text-sm text-gray-700'>Cristão?</label>
-
-                            <select                              
-                                className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                                value={cristao}
-                                onChange={(e) => setCristao(e.target.value)}                 
-                                required 
-                            >   
-                                <option value="">Selecione</option>                             
-                                <option value="Sim">Sim</option>
-                                <option value="Não">Não</option>
-                            </select>
-                        </div>
-
-                        <div className='flex min-w-0 flex-col gap-1'>
-                            <label className='text1 text-sm text-gray-700'>Data da Visita</label>
-
-                            <input 
-                                type="date" 
-                                className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                                value={dataVisita}
-                                onChange={(e) => setDataVisita (e.target.value)}
-                                required 
-                            />
-                        </div>                        
-                    </div>
-
-                    <div className='flex min-w-0 flex-col gap-1'>
-                        <label className='text1 text-sm text-gray-700'>Congregação</label>
-
-                        <input 
-                            type="text" 
-                            className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                            placeholder='Digite a Congregação...'
-                            value={congregacao}
-                            onChange={(e) => setCongregacao (e.target.value)}
-                            maxLength={200}
-                        />
-                    </div>
-
-                    <div className='flex min-w-0 flex-col gap-1'>
-                        <label className='text1 text-sm text-gray-700'>Ministério</label>
-
-                        <input 
-                            type="text" 
-                            className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                            placeholder='Digite o Ministério...'
-                            value={ministerio}
-                            onChange={(e) => setMinisterio (e.target.value)}
-                            maxLength={150}
-                        />
-                    </div>
-
-                    <div className='flex min-w-0 flex-col gap-1'>
-                        <label className='text1 text-sm text-gray-700'>Igreja Realizadora</label>
-
-                        <select                              
-                            className='text2 w-full min-w-0 rounded-lg border border-gray-300 bg-slate-50 px-4 py-3 text-gray-800'
-                            value={nomeIgreja}
-                            onChange={(e) => setNomeIgreja(Number(e.target.value))}
-                            required
-                        >
-                            <option value={0} disabled>Selecione uma Igreja</option>
-                                {igreja.map((igreja) => (
-                                <option
-                                    key={igreja.id_igreja}
-                                    value={igreja.id_igreja}
-                                >
-                                    {igreja.nome}
-                                </option>                      
-                                ))}     
-                        </select>
-                    </div>
-
-                    <button className='text2 min-h-12 rounded-lg bg-azul px-4 py-3 font-semibold text-white hover:bg-blue-600' onClick={handleRegister}>Enviar</button>
-
-                    </div>
-                </div>
-            </AppModal>
-
+          ))}
         </div>
-    </main>
-  )
+      )}
+
+      <Modal open={novo} onClose={() => setNovo(false)} sheet as="form" onSubmit={cadastrar} title="Novo visitante" subtitle="Registre quem visitou a igreja hoje.">
+        <div className="mx-b">
+          <label className="sr" htmlFor="v-nome">Nome do visitante</label>
+          <input id="v-nome" className="ed-tit" maxLength={150} placeholder="Nome do visitante" value={d.nome} onChange={set("nome")} />
+          <div className="ed-f"><span className="ed-l" id="v-cr-l">É cristão?</span>
+            <div className="chips" role="radiogroup" aria-labelledby="v-cr-l">
+              {["Sim", "Não"].map((op) => <label key={op}><input type="radio" name="v-cr" value={op} checked={d.cristao === op} onChange={set("cristao")} />{op}</label>)}
+            </div>
+          </div>
+          <div className="vw">
+            <EditRow icon={Users} label="Convidado por" htmlFor="v-conv">
+              <select id="v-conv" className="ed-in" value={d.convidado} onChange={set("convidado")}>
+                <option value="">Sem membro</option>
+                {membros.map((m) => <option key={m.id_membro} value={m.id_membro}>{m.nome}</option>)}
+              </select>
+            </EditRow>
+            <EditRow icon={Calendar} label="Visita" htmlFor="v-data"><input id="v-data" className="ed-in" type="date" max={hoje()} value={d.data} onChange={set("data")} /></EditRow>
+            <EditRow icon={Church} label="Congregação" htmlFor="v-cong"><input id="v-cong" className="ed-in" maxLength={200} placeholder="Se frequenta outra igreja" value={d.congregacao} onChange={set("congregacao")} /></EditRow>
+            <EditRow icon={Vazio} label="Ministério" htmlFor="v-min"><input id="v-min" className="ed-in" maxLength={150} placeholder="Opcional" value={d.ministerio} onChange={set("ministerio")} /></EditRow>
+            <EditRow icon={Vazio} label="Realizadora" htmlFor="v-igr">
+              <select id="v-igr" className="ed-in" value={d.igreja} onChange={set("igreja")}>
+                {igrejas.length === 0 && <option value={d.igreja}>Minha igreja</option>}
+                {igrejas.map((i) => <option key={i.id_igreja} value={i.id_igreja}>{i.nome}</option>)}
+              </select>
+            </EditRow>
+          </div>
+        </div>
+        <div className="mx-f">
+          <button type="button" className="btn ghost" onClick={() => setNovo(false)}>Cancelar</button>
+          <button type="submit" className="btn pri" disabled={!d.nome.trim() || enviando}>Cadastrar</button>
+        </div>
+      </Modal>
+    </MobileShell>
+  );
 }

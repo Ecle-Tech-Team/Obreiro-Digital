@@ -8,6 +8,7 @@ import { ArrowRight, Calendar, ChevronDown, Filter, Lock, MessageSquare, Pencil,
 import MenuLateral from "@/app/components/menuLateral/menuLateral";
 import { ConfirmDialog, Modal, ViewRow } from "@/app/components/ui/Modal";
 import { agoLabel } from "@/app/utils/date";
+import { onCardClick } from "@/app/components/ui/PageParts";
 import api from "../../api/api";
 
 import "react-toastify/dist/ReactToastify.css";
@@ -215,7 +216,7 @@ export default function Avisos() {
                 {lista.map((a) => {
                   const tag = tagDe(ehMatriz(a));
                   return (
-                    <article key={a.id_aviso} className="card xc">
+                    <article key={a.id_aviso} className="card xc clickable" onClick={onCardClick(() => { setSelecionado(a); setModal("det"); })}>
                       <div className="xc-head">
                         <span className={tag.cls}>{tag.label}</span>
                         {podeEditar(a) && (
