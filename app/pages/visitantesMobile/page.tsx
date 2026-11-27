@@ -93,7 +93,7 @@ export default function VisitantesMobile() {
         <div className="card" style={{ padding: 0, overflow: "hidden" }}>
           {lista.map((v) => (
             <div key={v.id_visitante} style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 16px", borderBottom: "1px solid #f1f5f9" }}>
-              <span style={{ display: "grid", placeItems: "center", width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: "#eff6ff", color: "#5271FF" }}><UserRound className="i" aria-hidden="true" /></span>
+              <span style={{ display: "grid", placeItems: "center", width: 40, height: 40, flexShrink: 0, borderRadius: 12, background: "#EAF2EE", color: "#2D6A4F" }}><UserRound className="i" aria-hidden="true" /></span>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <h4 className="t1" style={{ fontSize: 17, color: "#000", lineHeight: 1.2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.nome}</h4>
                 <p style={{ fontSize: 14, color: "#000", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.congregacao || (v.cristao === "Sim" ? "Cristão" : "Não frequenta igreja")}</p>

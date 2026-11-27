@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronLeft, ChevronRight, Filter, Search } from 'lucide-react';
 import MenuLateral from '@/app/components/menuLateral/menuLateral';
+import AssinaturaAviso from '@/app/components/assinatura/AssinaturaAviso';
 
 // Fecha menus suspensos ao clicar fora.
 export function useClickOutside(ref: React.RefObject<HTMLElement | null>, onOutside: () => void) {
@@ -42,6 +43,7 @@ export function PageShell({ crumbs, title, titleLinks, titleExtra, titleAside, c
         <MenuLateral />
         <div className="app-content">
           <div className="wrap">
+            <AssinaturaAviso />
             <nav className="crumb" aria-label="Navegação">
               {crumbs.map((c, i) => (
                 <React.Fragment key={c.label}>

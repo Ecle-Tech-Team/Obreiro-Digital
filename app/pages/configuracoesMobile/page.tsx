@@ -7,7 +7,7 @@ import { Bug, Church, KeyRound, LogOut, Mail, MessageCircle, ShieldCheck, UserRo
 
 import { MobileShell } from '@/app/components/mobile/MobileParts';
 import { useConfiguracoes } from '@/app/components/configuracoes/useConfiguracoes';
-import perfilObreiro from '@/public/images/Obreiro 1.png';
+import perfilCeifeiro from '@/public/images/Ceifeiro 1.png';
 
 function Perfil() {
   const [nome, setNome] = useState('');
@@ -16,9 +16,9 @@ function Perfil() {
   return (
     <div style={{ background: '#fff', borderBottom: '1px solid #e2e8f0' }}>
       <div style={{ maxWidth: 992, margin: '0 auto' }}>
-        <div style={{ margin: '0 16px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid #dbeafe', borderRadius: 16, background: '#eff6ffb3' }}>
-          <span style={{ display: 'grid', placeItems: 'center', width: 44, height: 44, flexShrink: 0, border: '1px solid #dbeafe', borderRadius: 999, background: '#fff' }}>
-            <Image src={perfilObreiro} alt="" width={36} height={36} style={{ width: 36, height: 36, objectFit: 'contain' }} />
+        <div style={{ margin: '0 16px 12px', display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', border: '1px solid #C9DDD3', borderRadius: 16, background: '#EAF2EEb3' }}>
+          <span style={{ display: 'grid', placeItems: 'center', width: 44, height: 44, flexShrink: 0, border: '1px solid #C9DDD3', borderRadius: 999, background: '#fff' }}>
+            <Image src={perfilCeifeiro} alt="" width={36} height={36} style={{ width: 36, height: 36, objectFit: 'contain' }} />
           </span>
           <div style={{ minWidth: 0 }}>
             <p style={{ fontSize: 11, letterSpacing: '.05em', textTransform: 'uppercase', color: '#64748b' }}>Meu perfil</p>

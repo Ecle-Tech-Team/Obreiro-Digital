@@ -10,7 +10,7 @@ import { brDate, parseDateOnly } from '@/app/utils/date';
 import { TermosConteudo } from '@/app/components/auth/Termos';
 import api from '@/app/api/api';
 
-// Estado, regras e modais de Configurações, usados pela tela do pastor e pela do obreiro.
+// Estado, regras e modais de Configurações, usados pela tela do pastor e pela do ceifeiro.
 // Cada tela desenha só os seus botões e chama abrir.*; os modais vêm prontos em "modais".
 interface Igreja {
   id_igreja: number;
@@ -328,7 +328,7 @@ export function useConfiguracoes({ sheet = false }: { sheet?: boolean } = {}) {
           <div className="mx-f"><button type="button" className="btn ghost" onClick={fechar}>Cancelar</button><button type="submit" className="btn pri" disabled={enviando}>Enviar relatório</button></div>
         </Modal>
   
-        <Modal sheet={sheet} open={tela === 'termos'} onClose={fechar} title="Termos de privacidade" subtitle="Como seus dados são usados no Obreiro Digital.">
+        <Modal sheet={sheet} open={tela === 'termos'} onClose={fechar} title="Termos de privacidade" subtitle="Como seus dados são usados no Ceifeiro.">
           <div className="mx-b term">
             <TermosConteudo />
           </div>

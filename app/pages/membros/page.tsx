@@ -137,7 +137,7 @@ export default function Membros() {
     }
   }
 
-  const titleLinks = [{ label: "Obreiros", href: "/pages/obreiros" }, { label: "Departamentos", href: "/pages/departamentos" }, ...(matriz ? [{ label: "Igrejas", href: "/pages/igrejas" }] : [])];
+  const titleLinks = [{ label: "Ceifeiros", href: "/pages/ceifeiros" }, { label: "Departamentos", href: "/pages/departamentos" }, ...(matriz ? [{ label: "Igrejas", href: "/pages/igrejas" }] : [])];
 
   return (
     <PageShell
@@ -218,7 +218,7 @@ export default function Membros() {
 
       {lista.length === 0 ? (
         <div className="card empty">
-          <div style={{ display: "grid", placeItems: "center", width: 64, height: 64, margin: "0 auto 12px", borderRadius: 999, background: "#eff6ff", color: "#5271FF" }}><UserPlus className="i s32" aria-hidden="true" /></div>
+          <div style={{ display: "grid", placeItems: "center", width: 64, height: 64, margin: "0 auto 12px", borderRadius: 999, background: "#EAF2EE", color: "#2D6A4F" }}><UserPlus className="i s32" aria-hidden="true" /></div>
           <h3 className="t1" style={{ fontSize: 20, color: "#1f2937" }}>Nenhum membro encontrado</h3>
           <p style={{ marginTop: 6 }}>{busca ? "Tente ajustar sua busca" : "Cadastre o primeiro membro da igreja"}</p>
         </div>

@@ -99,7 +99,7 @@ export default function Departamentos() {
     }
   }
 
-  const titleLinks = [{ label: "Membros", href: "/pages/membros" }, { label: "Obreiros", href: "/pages/obreiros" }, ...(matriz ? [{ label: "Igrejas", href: "/pages/igrejas" }] : [])];
+  const titleLinks = [{ label: "Membros", href: "/pages/membros" }, { label: "Ceifeiros", href: "/pages/ceifeiros" }, ...(matriz ? [{ label: "Igrejas", href: "/pages/igrejas" }] : [])];
 
   return (
     <PageShell

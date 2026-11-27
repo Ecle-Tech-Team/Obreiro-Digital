@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import logo from "@/public/images/icon.png";
+import logo from "@/public/marca/svg/ceifeiro-logo.svg";
 import perfilPastor from "@/public/images/Pastor 1.png";
 import { isMatriz } from "@/app/utils/auth";
 
@@ -16,6 +16,7 @@ import {
   FileText,
   Package,
   Settings,
+  CreditCard,
   Menu,
   X,
 } from "lucide-react";
@@ -26,6 +27,7 @@ type MenuItem = {
   icon: React.ElementType;
   onlyMatriz?: boolean;
   hideForMatriz?: boolean;
+  onlyPastorMatriz?: boolean;
 };
 
 export default function MenuLateral() {
@@ -89,6 +91,12 @@ export default function MenuLateral() {
       icon: Package,
     },
     {
+      href: "/pages/assinatura",
+      label: "Assinatura",
+      icon: CreditCard,
+      onlyPastorMatriz: true,
+    },
+    {
       href: "/pages/configuracoes",
       label: "Configurações",
       icon: Settings,
@@ -98,6 +106,7 @@ export default function MenuLateral() {
   const visibleItems = menuItems.filter((item) => {
     if (item.onlyMatriz && !matriz) return false;
     if (item.hideForMatriz && matriz) return false;
+    if (item.onlyPastorMatriz && cargo !== "Pastor Matriz") return false;
     return true;
   });
 
@@ -121,9 +130,9 @@ export default function MenuLateral() {
           <div className="flex items-center justify-center lg:justify-start">
             <Image
               src={logo}
-              width={42}
-              height={42}
-              alt="Obreiro Digital"
+              width={132}
+              height={35}
+              alt="Ceifeiro"
               className="flex-shrink-0"
               priority
             />
@@ -141,7 +150,7 @@ export default function MenuLateral() {
               width={48}
               height={48}
               alt={`Foto de ${nome || "usuário"}`}
-              className="rounded-full border-2 border-azul flex-shrink-0"
+              className="rounded-full border-2 border-marca flex-shrink-0"
             />
 
             <div className="hidden min-w-0 flex-1 lg:block">
@@ -168,9 +177,9 @@ export default function MenuLateral() {
                   title={item.label}
                   aria-label={item.label}
                   onClick={() => setOpen(false)}
-                  className="group flex h-12 items-center justify-start rounded-xl px-4 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-blue-50 hover:text-azul"
+                  className="group flex h-12 items-center justify-start rounded-xl px-4 text-sm font-medium text-gray-700 transition-all duration-200 hover:bg-marca-claro hover:text-marca"
                 >
-                  <Icon className="h-6 w-6 flex-shrink-0 text-gray-600 transition-colors duration-200 group-hover:text-azul" />
+                  <Icon className="h-6 w-6 flex-shrink-0 text-gray-600 transition-colors duration-200 group-hover:text-marca" />
 
                   <span className="text1 ml-3 block min-w-0 truncate">
                     {item.label}

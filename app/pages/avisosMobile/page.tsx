@@ -120,7 +120,7 @@ export default function AvisosMobile() {
 
       <Modal open={novo} onClose={() => setNovo(false)} sheet as="form" onSubmit={publicar} title="Novo aviso" subtitle="Escreva o aviso que a igreja vai ver.">
         <div className="mx-b">
-          <div className="f"><label htmlFor="am-tit">Título</label><input id="am-tit" maxLength={150} placeholder="Ex.: Reunião de obreiros" value={titulo} onChange={(e) => setTitulo(e.target.value)} /></div>
+          <div className="f"><label htmlFor="am-tit">Título</label><input id="am-tit" maxLength={150} placeholder="Ex.: Reunião de ceifeiros" value={titulo} onChange={(e) => setTitulo(e.target.value)} /></div>
           <div className="f"><label htmlFor="am-cont">Mensagem</label><textarea id="am-cont" maxLength={2000} placeholder="Escreva o aviso para a igreja..." value={conteudo} onChange={(e) => setConteudo(e.target.value)} /></div>
         </div>
         <div className="mx-f">

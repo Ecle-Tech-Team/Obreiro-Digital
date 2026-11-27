@@ -80,13 +80,13 @@ export default function Relatorio() {
       <p style={{ marginTop: -16, fontSize: 16, color: "#64748b" }}>Resumo dos lançamentos da sua igreja no período.</p>
 
       {estado === "sem-acesso" ? (
-        <div className="card empty"><Lock className="i s32" style={{ margin: "0 auto 12px", color: "#5271FF" }} aria-hidden="true" /><h3 className="t1" style={{ fontSize: 20, color: "#1f2937" }}>Acesso restrito</h3><p style={{ marginTop: 6 }}>Somente pastores acessam o relatório financeiro.</p></div>
+        <div className="card empty"><Lock className="i s32" style={{ margin: "0 auto 12px", color: "#2D6A4F" }} aria-hidden="true" /><h3 className="t1" style={{ fontSize: 20, color: "#1f2937" }}>Acesso restrito</h3><p style={{ marginTop: 6 }}>Somente pastores acessam o relatório financeiro.</p></div>
       ) : estado === "erro" ? (
         <div className="card empty" role="alert">Não foi possível carregar o relatório. Tente novamente.</div>
       ) : (
         <>
           <div className="per">
-            <div className="tabs" role="tablist" aria-label="Período" style={{ background: "#e9edf5" }}>
+            <div className="tabs" role="tablist" aria-label="Período" style={{ background: "#EFEADF" }}>
               {PRESETS.map(([k, label]) => <button key={k} type="button" role="tab" className={per === k ? "on" : ""} aria-selected={per === k} onClick={() => escolher(k)}>{label}</button>)}
             </div>
             {per === "custom" ? (

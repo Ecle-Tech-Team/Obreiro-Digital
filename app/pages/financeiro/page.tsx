@@ -102,7 +102,7 @@ export default function Financeiro() {
   if (semAcesso) {
     return (
       <PageShell crumbs={[{ label: "Início", href: "/pages/inicio" }, { label: "Financeiro" }]} title="Financeiro">
-        <div className="card empty"><Lock className="i s32" style={{ margin: "0 auto 12px", color: "#5271FF" }} aria-hidden="true" /><h3 className="t1" style={{ fontSize: 20, color: "#1f2937" }}>Acesso restrito</h3><p style={{ marginTop: 6 }}>Somente pastores acessam o financeiro da igreja.</p></div>
+        <div className="card empty"><Lock className="i s32" style={{ margin: "0 auto 12px", color: "#2D6A4F" }} aria-hidden="true" /><h3 className="t1" style={{ fontSize: 20, color: "#1f2937" }}>Acesso restrito</h3><p style={{ marginTop: 6 }}>Somente pastores acessam o financeiro da igreja.</p></div>
       </PageShell>
     );
   }

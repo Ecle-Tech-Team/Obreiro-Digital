@@ -5,7 +5,7 @@ import { Trash2, X } from 'lucide-react';
 
 // Modal do sistema visual novo (classes .mx-* em styles/od.css).
 // - Esc e clique fora fecham; a rolagem da página fica travada enquanto está aberto.
-// - sheet: no celular vira uma folha que sobe da parte de baixo (app do Obreiro).
+// - sheet: no celular vira uma folha que sobe da parte de baixo (app do Ceifeiro).
 type ModalProps = {
   open: boolean;
   onClose: () => void;
@@ -96,7 +96,7 @@ export function EditRow({ icon: Icon, label, htmlFor, labelId, children }: { ico
   );
 }
 
-// Confirmação (excluir em vermelho; demais em azul).
+// Confirmação (excluir em vermelho; demais na cor da marca).
 export function ConfirmDialog({ open, onCancel, onConfirm, title, message, confirmLabel = 'Excluir', tone = 'danger', icon: Icon = Trash2, busy = false, sheet = false }: {
   open: boolean; onCancel: () => void; onConfirm: () => void; title: string; message: React.ReactNode;
   confirmLabel?: string; tone?: 'danger' | 'info'; icon?: React.ElementType; busy?: boolean; sheet?: boolean;

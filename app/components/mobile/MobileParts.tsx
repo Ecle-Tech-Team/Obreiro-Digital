@@ -7,7 +7,8 @@ import { Calendar, ChevronDown, House, Package, Search, Settings, Users } from '
 
 import { Modal } from '@/app/components/ui/Modal';
 import { useClickOutside } from '@/app/components/ui/PageParts';
-import logo from '@/public/images/icon.png';
+import AssinaturaAviso from '@/app/components/assinatura/AssinaturaAviso';
+import logo from '@/public/marca/svg/ceifeiro-icone.svg';
 
 type Aba = 'inicio' | 'eventos' | 'visitantes' | 'pedidos' | 'nenhum';
 
@@ -18,7 +19,7 @@ const ABAS: { id: Exclude<Aba, 'nenhum'>; label: string; href: string; Icon: Rea
   { id: 'pedidos', label: 'Pedidos', href: '/pages/pedidosMobile', Icon: Package },
 ];
 
-// Moldura do app do obreiro: topo com logo e configurações, conteúdo e menu inferior.
+// Moldura do app do ceifeiro: topo com logo e configurações, conteúdo e menu inferior.
 export function MobileShell({ aba, children, acimaDoConteudo, after }: {
   aba: Aba; children: React.ReactNode; acimaDoConteudo?: React.ReactNode; after?: React.ReactNode;
 }) {
@@ -27,11 +28,12 @@ export function MobileShell({ aba, children, acimaDoConteudo, after }: {
   return (
     <div className="mpage">
       <header className="mtop">
-        <Image src={logo} alt="Obreiro Digital" width={40} height={40} priority />
+        <Image src={logo} alt="Ceifeiro" width={40} height={40} priority />
         <Link href="/pages/configuracoesMobile" aria-label="Configurações" title="Configurações" aria-current={emConfig ? 'page' : undefined}>
           <Settings className="i" style={{ width: 22, height: 22 }} aria-hidden="true" />
         </Link>
       </header>
+      <AssinaturaAviso celular />
       {acimaDoConteudo}
       <main className="mbody">{children}</main>
       <nav className="mnav" aria-label="Navegação principal">

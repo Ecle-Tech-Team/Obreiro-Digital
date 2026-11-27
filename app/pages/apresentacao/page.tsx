@@ -1,10 +1,12 @@
 "use client";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Clock, MapPin, Pause, Play, X } from "lucide-react";
 
 import api from "@/app/api/api";
 import { dateTile, untilLabel, whenShort } from "@/app/utils/date";
+import iconeMarca from "@/public/marca/svg/ceifeiro-icone.svg";
 
 interface Evento {
   id_evento: number;
@@ -77,7 +79,7 @@ export default function Apresentacao() {
 
   useEffect(() => {
     const cargo = sessionStorage.getItem("cargo") || "";
-    setFechar(cargo.startsWith("Obreiro") ? "/pages/inicioMobile" : "/pages/inicio");
+    setFechar(cargo.startsWith("Ceifeiro") ? "/pages/inicioMobile" : "/pages/inicio");
     const id = sessionStorage.getItem("id_igreja");
     if (id) api.get(`/igreja/${id}`).then(({ data }) => setIgreja(data?.nome || "")).catch(() => {});
     void carregar();
@@ -132,7 +134,7 @@ export default function Apresentacao() {
     <main className="tv">
       <header className="tv-top">
         <div className="tv-brand">
-          <span className="tv-logo" aria-hidden="true"><IconeIgreja /></span>
+          <Image className="tv-logo" src={iconeMarca} alt="Ceifeiro" width={72} height={72} />
           <span className="tv-ig">{igreja}</span>
         </div>
         <div className="tv-r">
@@ -145,7 +147,7 @@ export default function Apresentacao() {
         <section className="tv-slide tv-aviso" aria-live="polite">
           <span className="tv-ico" aria-hidden="true"><IconeAviso /></span>
           <h1 className="tv-av-t">Entre no sistema</h1>
-          <p className="tv-av-x">A apresentação mostra os eventos e avisos da sua igreja. <Link href="/pages/login" style={{ color: "#3f5ee6", textDecoration: "underline" }}>Fazer login</Link></p>
+          <p className="tv-av-x">A apresentação mostra os eventos e avisos da sua igreja. <Link href="/pages/login" style={{ color: "#2D6A4F", textDecoration: "underline" }}>Fazer login</Link></p>
         </section>
       ) : estado === "carregando" ? (
         <section className="tv-slide tv-aviso" aria-live="polite"><p className="tv-av-x">Carregando…</p></section>

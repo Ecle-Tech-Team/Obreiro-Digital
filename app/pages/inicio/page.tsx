@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Calendar, Cast, ChevronRight, Church, DollarSign, Eye, EyeOff, Package, UserPlus, Users } from "lucide-react";
 
 import MenuLateral from "@/app/components/menuLateral/menuLateral";
+import AssinaturaAviso from "@/app/components/assinatura/AssinaturaAviso";
 import { brl, cents } from "@/app/utils/money";
 import api from "@/app/api/api";
 
@@ -72,6 +73,7 @@ export default function Inicio() {
         <MenuLateral />
         <div className="app-content">
           <div className="wrap">
+            <AssinaturaAviso />
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
               <nav className="crumb" aria-label="Navegação"><span className="cur" aria-current="page">Início</span><span aria-hidden="true">&gt;</span></nav>
               <Link href="/pages/apresentacao" className="btn-cast" aria-label="Ir para apresentação" title="Apresentação"><Cast className="i" aria-hidden="true" /></Link>
@@ -127,7 +129,7 @@ export default function Inicio() {
                     <ul style={{ margin: "18px 0 0", padding: 0, listStyle: "none", display: "grid", gap: 8, fontSize: 16 }}>
                       {(filiais || []).slice(0, LIMITE_FILIAIS).map((f) => (
                         <li key={f.id_igreja} style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                          <span aria-hidden="true" style={{ flex: "none", width: 8, height: 8, borderRadius: 99, background: "#5271FF" }} />
+                          <span aria-hidden="true" style={{ flex: "none", width: 8, height: 8, borderRadius: 99, background: "#2D6A4F" }} />
                           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.nome}</span>
                         </li>
                       ))}

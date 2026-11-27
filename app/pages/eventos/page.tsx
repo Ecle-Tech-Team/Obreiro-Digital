@@ -6,6 +6,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { ArrowRight, Calendar, Cast, ChevronDown, Clock, Filter, Lock, MapPin, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import MenuLateral from "@/app/components/menuLateral/menuLateral";
+import AssinaturaAviso from "@/app/components/assinatura/AssinaturaAviso";
 import { ConfirmDialog, EditRow, Modal, ViewRow } from "@/app/components/ui/Modal";
 import { dateTile, untilLabel, whenLong, whenShort } from "@/app/utils/date";
 import { onCardClick } from "@/app/components/ui/PageParts";
@@ -176,6 +177,7 @@ export default function Eventos() {
         <MenuLateral />
         <div className="app-content">
           <div className="wrap">
+            <AssinaturaAviso />
             <nav className="crumb" aria-label="Navegação">
               <Link href="/pages/inicio">Início</Link><span aria-hidden="true">&gt;</span><span className="cur" aria-current="page">Eventos</span>
             </nav>
