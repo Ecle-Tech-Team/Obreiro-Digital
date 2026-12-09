@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Lock, Scale } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Download, Lock, Scale } from "lucide-react";
 
+import ExportarRelatorio, { type Lancamento } from "@/app/components/relatorio/Exportar";
 import { PageShell } from "@/app/components/ui/PageParts";
 import { brDate } from "@/app/utils/date";
 import { brl, cents } from "@/app/utils/money";
 import api from "@/app/api/api";
 
-type Entry = { id_financas: number; tipo: "Entrada" | "Saída"; categoria: string; valor: string; data: string };
+type Entry = Lancamento;
 type Per = "mes" | "ant" | "ano" | "custom";
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -54,9 +55,14 @@ export default function Relatorio() {
   const [de, setDe] = useState(periodo("mes")[0]);
   const [ate, setAte] = useState(periodo("mes")[1]);
   const [estado, setEstado] = useState<"carregando" | "ok" | "sem-acesso" | "erro">("carregando");
+  const [exportando, setExportando] = useState(false);
+  const [igrejaNome, setIgrejaNome] = useState("");
+  const [emitidoPor, setEmitidoPor] = useState("");
 
   useEffect(() => {
     const igreja = sessionStorage.getItem("id_igreja");
+    setEmitidoPor(sessionStorage.getItem("nome") || "");
+    api.get(`/igreja/${igreja}`).then(({ data }) => setIgrejaNome(String(data?.nome ?? ""))).catch(() => {});
     api.get(`/financas/${igreja}`)
       .then(({ data }) => { setEntries(Array.isArray(data) ? data : []); setEstado("ok"); })
       .catch((error) => setEstado(error?.response?.status === 403 ? "sem-acesso" : "erro"));
@@ -72,11 +78,27 @@ export default function Relatorio() {
     const ent = noPeriodo.filter((e) => e.tipo === "Entrada");
     const sai = noPeriodo.filter((e) => e.tipo === "Saída");
     const soma = (l: Entry[]) => l.reduce((t, e) => t + cents(e.valor), 0n);
-    return { vazio: noPeriodo.length === 0, ent: soma(ent), sai: soma(sai), catsE: porCategoria(ent), catsS: porCategoria(sai) };
+    const lancamentos = [...noPeriodo].sort((a, b) => String(a.data).localeCompare(String(b.data)) || a.id_financas - b.id_financas);
+    return { vazio: noPeriodo.length === 0, ent: soma(ent), sai: soma(sai), catsE: porCategoria(ent), catsS: porCategoria(sai), lancamentos };
   }, [entries, de, ate]);
 
   return (
-    <PageShell crumbs={[{ label: "Início", href: "/pages/inicio" }, { label: "Financeiro", href: "/pages/financeiro" }, { label: "Relatório" }]} title="Relatório financeiro">
+    <PageShell
+      crumbs={[{ label: "Início", href: "/pages/inicio" }, { label: "Financeiro", href: "/pages/financeiro" }, { label: "Relatório" }]}
+      title="Relatório financeiro"
+      titleAside={estado === "sem-acesso" ? undefined : (
+        <button type="button" className="btn" style={{ minHeight: 48 }} disabled={estado !== "ok" || resumo.vazio} onClick={() => setExportando(true)}>
+          <Download className="i s20" aria-hidden="true" />Exportar
+        </button>
+      )}
+      after={estado === "ok" && !resumo.vazio ? (
+        <ExportarRelatorio
+          open={exportando}
+          onClose={() => setExportando(false)}
+          dados={{ igreja: igrejaNome, emitidoPor, perNome: PRESETS.find(([k]) => k === per)?.[1] ?? "", de, ate, ent: resumo.ent, sai: resumo.sai, catsE: resumo.catsE, catsS: resumo.catsS, lancamentos: resumo.lancamentos }}
+        />
+      ) : undefined}
+    >
       <p style={{ marginTop: -16, fontSize: 16, color: "#64748b" }}>Resumo dos lançamentos da sua igreja no período.</p>
 
       {estado === "sem-acesso" ? (

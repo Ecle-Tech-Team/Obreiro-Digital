@@ -11,7 +11,7 @@ type ModalProps = {
   onClose: () => void;
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
-  size?: 'sm' | 'md' | 'wide';
+  size?: 'sm' | 'md' | 'lg' | 'wide';
   sheet?: boolean;
   as?: 'div' | 'form';
   onSubmit?: (event: React.FormEvent<HTMLFormElement>) => void;
@@ -46,7 +46,7 @@ export function Modal({ open, onClose, title, subtitle, size = 'md', sheet = fal
   if (!open || typeof document === 'undefined') return null;
 
   const Box = as;
-  const className = `mx${size === 'sm' ? ' sm' : size === 'wide' ? ' wide' : ''}`;
+  const className = `mx${size === 'md' ? '' : ` ${size}`}`;
   return createPortal(
     <div className={`mx-ov${sheet ? ' sheet' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <Box

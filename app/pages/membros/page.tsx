@@ -2,9 +2,11 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
-import { Cake, Calendar, Hash, Pencil, Phone, Plus, Sparkles, Trash2, UserPlus, Users } from "lucide-react";
+import { Cake, Calendar, Hash, IdCard, Pencil, Phone, Plus, Sparkles, Trash2, Upload, UserPlus, Users } from "lucide-react";
 
 import { ConfirmDialog, EditRow, Modal, ViewRow } from "@/app/components/ui/Modal";
+import ImportarMembros from "@/app/components/importacao/ImportarMembros";
+import CarteirinhaModal from "@/app/components/carteirinha/Carteirinha";
 import { apiMessage, initials, PageShell, Pager, SearchBox, SortMenu } from "@/app/components/ui/PageParts";
 import { birthday, brDate } from "@/app/utils/date";
 import { displayPhone, formatPhone, isValidPhone } from "@/app/utils/phone";
@@ -42,11 +44,12 @@ export default function Membros() {
   const [pagina, setPagina] = useState(1);
   const [matriz, setMatriz] = useState(false);
 
-  const [modal, setModal] = useState<"det" | "form" | null>(null);
+  const [modal, setModal] = useState<"det" | "form" | "cart" | null>(null);
   const [sel, setSel] = useState<Membro | null>(null);
   const [form, setForm] = useState<Form>(vazio);
   const [salvando, setSalvando] = useState(false);
   const [paraExcluir, setParaExcluir] = useState<Membro | null>(null);
+  const [importando, setImportando] = useState(false);
 
   const nomeDep = useCallback((id: number | null) => departamentos.find((d) => d.id_departamento === id)?.nome || "", [departamentos]);
 
@@ -137,7 +140,7 @@ export default function Membros() {
     }
   }
 
-  const titleLinks = [{ label: "Ceifeiros", href: "/pages/ceifeiros" }, { label: "Departamentos", href: "/pages/departamentos" }, ...(matriz ? [{ label: "Igrejas", href: "/pages/igrejas" }] : [])];
+  const titleLinks = [{ label: "Ceifeiros", href: "/pages/ceifeiros" }, { label: "Departamentos", href: "/pages/departamentos" }, ...(matriz ? [{ label: "Igrejas", href: "/pages/igrejas" }] : []), { label: "Aniversariantes do mês", href: "/pages/aniversariantes" }];
 
   return (
     <PageShell
@@ -160,9 +163,12 @@ export default function Membros() {
                     <ViewRow icon={Users} label="Departamento">{nomeDep(sel.id_departamento) || "Sem departamento"}</ViewRow>
                   </div>
                 </div>
-                <div className="mx-f split">
+                <div className="mx-f split acoes">
                   <button type="button" className="btn dng-g" onClick={() => setParaExcluir(sel)}><Trash2 className="i s18" aria-hidden="true" />Excluir</button>
-                  <button type="button" className="btn pri" onClick={editar}><Pencil className="i s18" aria-hidden="true" />Editar</button>
+                  <div className="mx-f-g">
+                    <button type="button" className="btn" onClick={() => setModal("cart")}><IdCard className="i s18" aria-hidden="true" />Carteirinha</button>
+                    <button type="button" className="btn pri" onClick={editar}><Pencil className="i s18" aria-hidden="true" />Editar</button>
+                  </div>
                 </div>
               </>
             )}
@@ -206,6 +212,8 @@ export default function Membros() {
             title="Excluir membro?"
             message={<>“{paraExcluir?.nome}” será removido da lista de membros. Essa ação não pode ser desfeita.</>}
           />
+          <CarteirinhaModal id_membro={modal === "cart" && sel ? sel.id_membro : null} nome={sel?.nome ?? ""} onVoltar={() => setModal("det")} onClose={fechar} />
+          <ImportarMembros open={importando} onClose={() => setImportando(false)} onImportado={() => void carregar()} />
           <ToastContainer />
         </>
       )}
@@ -213,6 +221,7 @@ export default function Membros() {
       <div className="toolbar">
         <SearchBox value={busca} onChange={setBusca} placeholder="Pesquisar membros..." />
         <SortMenu options={SORTS} value={ordem} onChange={setOrdem} />
+        <button type="button" className="btn imp-btn" onClick={() => setImportando(true)}><Upload className="i s20" aria-hidden="true" />Importar planilha</button>
         <button type="button" className="btn-add" onClick={novo}><Plus className="i s20" aria-hidden="true" />Novo Membro</button>
       </div>
 

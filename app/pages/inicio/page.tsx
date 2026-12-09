@@ -1,12 +1,13 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, Cast, ChevronRight, Church, DollarSign, Eye, EyeOff, Package, UserPlus, Users } from "lucide-react";
+import { Cake, Calendar, Cast, ChevronRight, Church, DollarSign, Eye, EyeOff, Package, UserPlus, Users } from "lucide-react";
 
 import MenuLateral from "@/app/components/menuLateral/menuLateral";
 import AssinaturaAviso from "@/app/components/assinatura/AssinaturaAviso";
 import { brl, cents } from "@/app/utils/money";
 import api from "@/app/api/api";
+import { buscarAniversariantes, cartoes, MESES, type Aniversariante } from "@/app/components/aniversariantes/aniversario";
 
 type Totais = { membros: number | null; eventos: number | null; visitantes: number | null; entregues: number | null; andamento: number | null; recusados: number | null };
 type Filial = { id_igreja: number; nome: string };
@@ -23,6 +24,38 @@ async function contar(url: string): Promise<number | null> {
   } catch {
     return null;
   }
+}
+
+// Card do Início: quem faz aniversário hoje e nos próximos dias do mês.
+function Aniversariantes() {
+  const [lista, setLista] = useState<Aniversariante[] | null>(null);
+  const hoje = new Date();
+  useEffect(() => { buscarAniversariantes(new Date().getMonth()).then(setLista).catch(() => setLista([])); }, []);
+  const todos = cartoes(lista ?? [], hoje.getFullYear(), hoje.getMonth(), hoje);
+  const proximos = todos.filter((c) => c.quando !== "pass").slice(0, 3);
+  const mes = MESES[hoje.getMonth()];
+  return (
+    <div className="card stat">
+      <h4><Cake className="i" aria-hidden="true" />Aniversariantes</h4>
+      {lista === null ? (
+        <p className="lbl" style={{ color: "#64748b" }}>Carregando…</p>
+      ) : proximos.length === 0 ? (
+        <p className="lbl" style={{ color: "#64748b" }}>{todos.length === 0 ? `Nenhum aniversariante em ${mes}.` : `Os aniversários de ${mes} já passaram.`}</p>
+      ) : (
+        <div style={{ marginTop: 14 }}>
+          {proximos.map((c) => (
+            <div key={c.id_membro} className="nv-li">
+              <span className={`bd-d${c.quando === "hoje" ? " hoje" : ""}`} aria-hidden="true">{c.dia}<small>{c.mesCurto}</small></span>
+              <div><b>{c.nome}</b><small>{c.quando === "hoje" ? `Hoje · faz ${c.idade} anos` : c.sub}</small></div>
+            </div>
+          ))}
+        </div>
+      )}
+      <Link className="more" href="/pages/aniversariantes">
+        {todos.length > 0 ? `Ver ${todos.length === 1 ? "o 1" : `os ${todos.length}`} do mês` : "Ver aniversariantes"}<ChevronRight className="i" aria-hidden="true" />
+      </Link>
+    </div>
+  );
 }
 
 function Mais({ href }: { href: string }) {
@@ -120,6 +153,7 @@ export default function Inicio() {
                 </div>
                 <Mais href="/pages/pedidos" />
               </div>
+              <Aniversariantes />
               {cargo === "Pastor Matriz" && (
                 <div className="card stat">
                   <h4><Church className="i" aria-hidden="true" />Igrejas Subordinadas</h4>
