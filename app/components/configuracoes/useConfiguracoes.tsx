@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
 import { Flag, Hash, KeyRound, Lock, LogOut, Mail, MapPin, Church, Pencil, Plus, UserRoundX } from 'lucide-react';
+import { Atividades, type Atividade } from '@/app/components/lgpd/Atividades';
 
 import { apiMessage } from '@/app/components/ui/PageParts';
 import { ConfirmDialog, EditRow, Modal, ViewRow } from '@/app/components/ui/Modal';
@@ -26,7 +27,7 @@ interface Igreja {
   id_matriz?: number | null;
 }
 
-type Tela = null | 'logout' | 'dados' | 'email' | 'emailOk' | 'senha' | 'senhaOk' | 'bug' | 'termos' | 'apagar' | 'apagarOk';
+type Tela = null | 'logout' | 'dados' | 'email' | 'emailOk' | 'senha' | 'senhaOk' | 'bug' | 'termos' | 'apagar' | 'apagarOk' | 'atividades';
 
 const MOTIVOS = ['Erro de navegação', 'Bug visual', 'Problema de cadastro', 'Erro nos dados', 'Outro'];
 const ok = (msg: string) => toast.success(msg, { position: 'top-center', autoClose: 1500 });
@@ -71,6 +72,17 @@ export function useConfiguracoes({ sheet = false }: { sheet?: boolean } = {}) {
   const [motivo, setMotivo] = useState('');
   const [descricao, setDescricao] = useState('');
   const [emailConfirmacao, setEmailConfirmacao] = useState('');
+
+  // Registro de atividades (só pastor)
+  const [ehPastor, setEhPastor] = useState(false);
+  React.useEffect(() => { setEhPastor(['Pastor', 'Pastor Matriz'].includes(sessionStorage.getItem('cargo') ?? '')); }, []);
+  const [atividades, setAtividades] = useState<Atividade[] | null>(null);
+  const abrirAtividades = async () => {
+    setAtividades(null);
+    setTela('atividades');
+    try { const { data } = await api.get('/auditoria'); setAtividades(Array.isArray(data) ? data : []); }
+    catch (error) { setTela(null); erro(apiMessage(error, 'Não foi possível carregar o registro de atividades.')); }
+  };
 
   const encerrarSessao = async () => {
     try { await api.post('/login/logout'); } catch { /* Sessão já expirada. */ }
@@ -207,6 +219,7 @@ export function useConfiguracoes({ sheet = false }: { sheet?: boolean } = {}) {
     senha: abrirSenha,
     bug: abrirBug,
     termos: () => setTela('termos'),
+    atividades: abrirAtividades,
     apagar: () => { setEmailConfirmacao(''); setTela('apagar'); },
   };
 
@@ -328,6 +341,11 @@ export function useConfiguracoes({ sheet = false }: { sheet?: boolean } = {}) {
           <div className="mx-f"><button type="button" className="btn ghost" onClick={fechar}>Cancelar</button><button type="submit" className="btn pri" disabled={enviando}>Enviar relatório</button></div>
         </Modal>
   
+        <Modal sheet={sheet} size="lg" open={tela === 'atividades'} onClose={fechar} title="Registro de atividades" subtitle="Exportações, exclusões e envios com dados pessoais nos últimos 24 meses.">
+          <div className="mx-b"><Atividades itens={atividades} /></div>
+          <div className="mx-f"><button type="button" className="btn pri" onClick={fechar}>Fechar</button></div>
+        </Modal>
+
         <Modal sheet={sheet} open={tela === 'termos'} onClose={fechar} title="Termos de privacidade" subtitle="Como seus dados são usados no Ceifeiro.">
           <div className="mx-b term">
             <TermosConteudo />
@@ -353,5 +371,5 @@ export function useConfiguracoes({ sheet = false }: { sheet?: boolean } = {}) {
     </>
   );
 
-  return { abrir, modais };
+  return { abrir, modais, pastor: ehPastor };
 }

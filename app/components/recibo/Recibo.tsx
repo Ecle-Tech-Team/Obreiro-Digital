@@ -4,7 +4,8 @@ import { createPortal } from 'react-dom';
 import { Download, Info, MessageCircle } from 'lucide-react';
 
 import api from '@/app/api/api';
-import { Modal } from '@/app/components/ui/Modal';
+import { ConfirmDialog, Modal } from '@/app/components/ui/Modal';
+import { displayPhone } from '@/app/utils/phone';
 import { apiMessage } from '@/app/components/ui/PageParts';
 import { brl, cents } from '@/app/utils/money';
 import { porExtenso } from '@/app/utils/extenso';
@@ -70,7 +71,7 @@ export function ReciboDoc({ d }: { d: DadosRecibo }) {
 }
 
 // Celular do membro no formato do WhatsApp (55 + DDD + número); vazio se não der para saber.
-function whatsapp(celular: string | null) {
+export function whatsapp(celular: string | null) {
   const n = String(celular ?? '').replace(/\D/g, '').replace(/^0+/, '');
   if (n.length === 10 || n.length === 11) return `55${n}`;
   if ((n.length === 12 || n.length === 13) && n.startsWith('55')) return n;
@@ -83,7 +84,7 @@ function textoWhatsapp(d: DadosRecibo) {
 }
 
 // Prévia: o recibo tem 794 px (largura A4) e encolhe para caber no modal.
-function Previa({ children }: { children: React.ReactNode }) {
+export function Previa({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(0.85);
   useEffect(() => {
@@ -122,9 +123,13 @@ export default function ReciboModal({ id_financas, onVoltar, onClose }: { id_fin
     window.print();
   }
 
+  // Com número cadastrado, confirma antes: o texto leva o valor, e o número pode estar desatualizado.
+  const [confirmar, setConfirmar] = useState(false);
   function enviar() {
     if (!dados) return;
     const numero = whatsapp(dados.celular);
+    if (numero && !confirmar) return void setConfirmar(true);
+    setConfirmar(false);
     window.open(`https://wa.me/${numero}?text=${encodeURIComponent(textoWhatsapp(dados))}`, '_blank', 'noopener,noreferrer');
   }
 
@@ -163,6 +168,9 @@ export default function ReciboModal({ id_financas, onVoltar, onClose }: { id_fin
         </div>,
         document.body,
       )}
+      <ConfirmDialog open={confirmar && !!dados} onCancel={() => setConfirmar(false)} onConfirm={enviar}
+        title="Confira o número" tone="info" icon={MessageCircle} confirmLabel="Abrir WhatsApp"
+        message={<>O recibo vai para <b>{displayPhone(dados?.celular ?? null)}</b> com o valor da contribuição. Envie só se esse número for de {dados?.contribuinte}.</>} />
     </>
   );
 }

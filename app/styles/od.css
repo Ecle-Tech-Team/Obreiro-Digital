@@ -730,15 +730,17 @@ select.au-in{padding-right:12px}
 .ct-ass b{display:block;margin-top:6px;font-size:12px;font-weight:800;color:#0f172a}
 .ct-ass span{display:block;font-size:11px;color:#64748b}
 .ct-prev{display:flex;gap:24px;width:max-content;max-width:none;margin:0 auto;padding:24px;border-radius:16px;background:#EFEADF;zoom:.75}
-/* Áreas só de impressão (carteirinha, recibo): escondidas na tela. Precisam vir antes do @media print. */
-.ct-print,.rc-print,.rl-print{display:none}
+/* Áreas só de impressão (carteirinha, recibo, relatório, informe): escondidas na tela. Precisam vir antes do @media print. */
+.ct-print,.rc-print,.rl-print,.ia-print{display:none}
 @media (max-width:860px){
   .ct-prev{flex-direction:column;align-items:center;zoom:.7}
 }
 @media print{
-  body > *:not(.ct-print):not(.rc-print):not(.rl-print){display:none!important}
+  body > *:not(.ct-print):not(.rc-print):not(.rl-print):not(.ia-print){display:none!important}
   html,body{background:#fff!important}
-  .ct-print,.rc-print,.rl-print{display:block}
+  .ct-print,.rc-print,.rl-print,.ia-print{display:block}
+  .ia-print .ip{width:210mm;height:297mm;break-after:page}
+  .ia-print .ip:last-child{break-after:auto}
   .rl-lan tr{break-inside:avoid}
   .rl-lan thead{display:table-header-group}
   .rl-kpis,.rl-cats > div{break-inside:avoid}
@@ -825,3 +827,69 @@ fieldset.inc legend{padding:0 6px}
 .rl-rod img{height:24px;width:auto}
 .rl-kpis > div.res,.ftp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
+/* Informe anual (canvas: InformeAnual / InformePDF) */
+.psub{margin-top:8px!important;font-size:16px;color:#64748b}
+.kpi-s{font-size:14px;color:#64748b}
+.kpi.res .kpi-s{color:#D6E6DD}
+.ano-nav{display:flex;align-items:center;gap:8px}
+.ano-nav b{min-width:64px;text-align:center;font:700 18px var(--font-poppins),sans-serif;color:#0f172a}
+.btn-icon:disabled{opacity:.4;cursor:default;background:#fff;color:#334155}
+.tag-off{background:#f1f5f9;color:#475569}
+.cart-g{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:767px){.cart-g{grid-template-columns:1fr}}
+.doc{display:grid;place-items:center;padding:16px;border-radius:14px;background:#EFEADF}
+.doc-in{position:relative;overflow:hidden;border-radius:6px;box-shadow:0 8px 24px #0f172a24}
+.doc-in > div{position:absolute;left:0;top:0;transform-origin:0 0}
+@media (max-width:639px){
+  .doc{padding:10px}
+  .doc-z{zoom:.78}
+}
+.ie-pos{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b}
+
+.ip{box-sizing:border-box;display:flex;flex-direction:column;gap:24px;width:794px;height:1123px;padding:56px 56px 40px;background:#fff;color:#1f2937;font-family:var(--font-nunito),sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ip p,.ip h1{margin:0}
+.ip .r{text-align:right}
+.ip-top{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:20px;border-bottom:2px solid #2D6A4F}
+.ip-igr{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#2D6A4F}
+.ip-top h1{margin-top:6px;font:700 26px/1.2 var(--font-poppins),sans-serif;color:#0f172a}
+.ip-sub{margin-top:4px!important;font-size:13px;font-weight:700;color:#64748b}
+.ip-ano{font:700 34px/1 var(--font-poppins),sans-serif;color:#2D6A4F}
+.ip-mem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:16px 18px;border-radius:10px;background:#f5f7fa}
+.ip-l{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#64748b}
+.ip-nome{margin-top:4px!important;font:700 18px var(--font-poppins),sans-serif;color:#0f172a}
+.ip-cod{margin-top:2px!important;font-size:13px;font-weight:700;color:#64748b}
+.ip-tot{margin-top:4px!important;font:700 22px var(--font-poppins),sans-serif;color:#22503C}
+.ip-t{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;font-size:13px}
+.ip-h,.ip-r,.ip-f{display:grid;grid-template-columns:minmax(0,1fr) 130px 130px 130px;gap:12px;padding:8px 16px}
+.ip-h{padding:10px 16px;background:#2D6A4F;color:#fff;font:600 12px var(--font-poppins),sans-serif}
+.ip-r{border-top:1px solid #f1f5f9;color:#334155}
+.ip-r .m{font-weight:700;color:#0f172a}
+.ip-r .t{font-weight:800;color:#0f172a}
+.ip-f{padding:10px 16px;border-top:2px solid #e2e8f0;background:#EAF2EE;font-weight:800;color:#0f172a}
+.ip-txt{font-size:14px;line-height:1.6;font-weight:600;color:#334155}
+.ip-base{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
+.ip-base > p{font-size:14px;font-weight:700;color:#334155}
+.ip-ass{width:260px;text-align:center;border-top:1px solid #94a3b8;padding-top:8px}
+.ip-ass b{display:block;min-height:1.2em;font-size:13px;font-weight:800;color:#0f172a}
+.ip-ass span{font-size:12px;color:#64748b}
+.ip-rod{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;border-top:1px solid #e2e8f0;font-size:11px;font-weight:700;color:#64748b}
+.ip-rod img{height:26px;width:auto}
+
+/* LGPD: consentimento, responsável, exportar dados */
+.cons{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0}
+.cons-h{flex-basis:100%;color:#64748b;font-size:13px}
+.lnk-acao{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:0;border:0;background:none;color:var(--marca-600);font:600 14px/1.3 var(--font-nunito),sans-serif;cursor:pointer}
+.lnk-acao:hover{text-decoration:underline}
+.lnk-acao:disabled{opacity:.6;cursor:default;text-decoration:none}
+.chk.decl{align-items:flex-start;margin-top:12px;padding:12px 14px;border:1px solid #e2e8f0;border-radius:12px;font-size:14px;line-height:1.45}
+.chk.decl input{margin-top:2px}
+.aud{display:flex;flex-direction:column}
+.aud li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#334155}
+.aud li:last-child{border-bottom:0}
+.aud time{flex:0 0 112px;color:#64748b;font-variant-numeric:tabular-nums}
+.aud b{font-weight:600;color:#0f172a}
+.aud small{display:block;color:#64748b}
+.term ul{display:flex;flex-direction:column;gap:4px;margin:0;padding-left:20px;list-style:disc;font-size:14px;line-height:1.5;color:#475569}
+.term a{color:var(--marca-600);text-decoration:underline}
+.cons .chips{gap:6px}
+.cons .chips label{padding:0 11px;gap:6px}

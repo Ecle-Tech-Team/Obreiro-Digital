@@ -35,12 +35,13 @@ export default function ImportarMembros({ open, onClose, onImportado }: { open: 
   const [erro, setErro] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [arrastando, setArrastando] = useState(false);
+  const [declarado, setDeclarado] = useState(false);
   const [resumo, setResumo] = useState<Resumo | null>(null);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const entrada = useRef<HTMLInputElement>(null);
 
   const fechar = () => {
-    setEtapa('enviar'); setArquivo(null); setErro(''); setResumo(null); setResultado(null); setArrastando(false);
+    setEtapa('enviar'); setArquivo(null); setErro(''); setResumo(null); setResultado(null); setArrastando(false); setDeclarado(false);
     onClose();
   };
 
@@ -76,7 +77,7 @@ export default function ImportarMembros({ open, onClose, onImportado }: { open: 
     if (!arquivo) return;
     setErro(''); setOcupado(true);
     try {
-      const { data } = await api.post<Resultado>('/membro/importar', { linhas: arquivo.linhas });
+      const { data } = await api.post<Resultado>('/membro/importar', { linhas: arquivo.linhas, declaracao_consentimento: declarado });
       setResultado(data);
       setEtapa('feito');
       if (data.importados > 0) onImportado();
@@ -178,6 +179,12 @@ export default function ImportarMembros({ open, onClose, onImportado }: { open: 
                   ? `Tudo certo: ${resumo.prontas === 1 ? 'a linha entra' : `as ${n(resumo.prontas)} linhas entram`} na lista de membros.`
                   : `As linhas com problema aparecem primeiro e ficam de fora. ${resumo.prontas === 1 ? 'A outra entra' : `As outras ${n(resumo.prontas)} entram`} na lista de membros.`}
             </p>
+            {resumo.prontas > 0 && (
+              <label className="chk decl">
+                <input type="checkbox" checked={declarado} onChange={(e) => setDeclarado(e.target.checked)} />
+                <span>A igreja tem o consentimento dessas pessoas para guardar os dados delas no Ceifeiro (e dos pais ou responsáveis, no caso de menores de 12 anos).</span>
+              </label>
+            )}
             {erroNota}
           </>
         )}
@@ -204,7 +211,7 @@ export default function ImportarMembros({ open, onClose, onImportado }: { open: 
       {etapa === 'conf' && resumo && (
         <div className="mx-f">
           <button type="button" className="btn ghost" onClick={() => { setEtapa('enviar'); setErro(''); }}>Voltar</button>
-          <button type="button" className="btn pri" disabled={resumo.prontas === 0 || ocupado} onClick={importar}>
+          <button type="button" className="btn pri" disabled={resumo.prontas === 0 || !declarado || ocupado} onClick={importar}>
             {ocupado ? 'Importando...' : `Importar ${plural(resumo.prontas, 'membro', 'membros')}`}
           </button>
         </div>

@@ -7,6 +7,7 @@ import { Modal } from '@/app/components/ui/Modal';
 import { baixar, gerarPlanilha, type Aba } from '@/app/components/importacao/planilha';
 import { brl, cents } from '@/app/utils/money';
 import logo from '@/public/marca/svg/ceifeiro-logo.svg';
+import { registrarAtividade } from '@/app/components/lgpd/Atividades';
 
 // Exportar o relatório financeiro do período:
 // - PDF pela impressão do navegador ("Salvar como PDF"), em A4, com a lista de lançamentos quebrando página;
@@ -136,6 +137,7 @@ export default function ExportarRelatorio({ open, onClose, dados }: { open: bool
 
   function exportar() {
     if (nada) return;
+    registrarAtividade('relatorio.exportar', `${fmt === 'xls' ? 'Excel' : 'PDF'}, ${dados.de} a ${dados.ate}`);
     if (fmt === 'xls') {
       baixar(gerarPlanilha(planilha(dados, inc)), `${nome}.xlsx`);
       onClose();

@@ -2,11 +2,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { Calendar, Church, Plus, UserRound, Users } from "lucide-react";
+import { Calendar, Church, Plus, Trash2, UserRound, Users } from "lucide-react";
 
 import { MobileShell, MobileTitle } from "@/app/components/mobile/MobileParts";
 import { apiMessage } from "@/app/components/ui/PageParts";
-import { EditRow, Modal } from "@/app/components/ui/Modal";
+import { ConfirmDialog, EditRow, Modal } from "@/app/components/ui/Modal";
+import { CamposConsentimento, hojeIso, type Forma } from "@/app/components/lgpd/consentimento";
 import { brDate } from "@/app/utils/date";
 import api from "@/app/api/api";
 
@@ -22,7 +23,7 @@ type Igreja = { id_igreja: number; nome: string };
 
 const Vazio = () => <span aria-hidden="true" />;
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const vazio = { nome: "", cristao: "", convidado: "", data: "", congregacao: "", ministerio: "", igreja: "" };
+const vazio = { nome: "", cristao: "", convidado: "", data: "", congregacao: "", ministerio: "", igreja: "", forma: "" as Forma | "", em: "" };
 
 export default function VisitantesMobile() {
   const [visitantes, setVisitantes] = useState<Visitante[]>([]);
@@ -32,6 +33,7 @@ export default function VisitantesMobile() {
   const [novo, setNovo] = useState(false);
   const [d, setD] = useState(vazio);
   const [enviando, setEnviando] = useState(false);
+  const [paraExcluir, setParaExcluir] = useState<Visitante | null>(null);
 
   const carregar = useCallback(async () => {
     try {
@@ -54,13 +56,14 @@ export default function VisitantesMobile() {
   const lista = useMemo(() => [...visitantes].sort((a, b) => String(b.data_visita).localeCompare(String(a.data_visita)) || b.id_visitante - a.id_visitante), [visitantes]);
 
   const set = (k: keyof typeof vazio) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setD((x) => ({ ...x, [k]: e.target.value }));
-  const abrirNovo = () => { setD({ ...vazio, data: hoje(), igreja: sessionStorage.getItem("id_igreja") || "" }); setNovo(true); };
+  const abrirNovo = () => { setD({ ...vazio, data: hoje(), em: hojeIso(), igreja: sessionStorage.getItem("id_igreja") || "" }); setNovo(true); };
 
   const cadastrar = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!d.nome.trim()) return void toast.warn("Informe o nome do visitante.", { position: "top-center" });
     if (!d.cristao) return void toast.warn("Informe se o visitante é cristão.", { position: "top-center" });
     if (!d.data) return void toast.warn("Informe a data da visita.", { position: "top-center" });
+    if (!d.forma || !d.em) return void toast.warn("Registre como o visitante consentiu com o uso dos dados.", { position: "top-center" });
     setEnviando(true);
     try {
       await api.post("/visitante", {
@@ -71,6 +74,8 @@ export default function VisitantesMobile() {
         ministerio: d.ministerio.trim() || null,
         convidado_por: d.convidado ? Number(d.convidado) : null,
         id_igreja: Number(d.igreja || sessionStorage.getItem("id_igreja")),
+        consentimento_em: d.em,
+        consentimento_forma: d.forma,
       });
       setNovo(false);
       toast.success("Visitante cadastrado com sucesso!", { position: "top-center", autoClose: 1500 });
@@ -79,6 +84,19 @@ export default function VisitantesMobile() {
       toast.error(apiMessage(error, "Não foi possível cadastrar o visitante."), { position: "top-center", autoClose: 4000 });
     } finally {
       setEnviando(false);
+    }
+  };
+
+  const excluir = async () => {
+    if (!paraExcluir) return;
+    try {
+      await api.delete(`/visitante/${paraExcluir.id_visitante}`);
+      toast.success("Visitante removido.", { position: "top-center", autoClose: 1500 });
+      await carregar();
+    } catch (error) {
+      toast.error(apiMessage(error, "Não foi possível remover o visitante."), { position: "top-center", autoClose: 4000 });
+    } finally {
+      setParaExcluir(null);
     }
   };
 
@@ -99,6 +117,7 @@ export default function VisitantesMobile() {
                 <p style={{ fontSize: 14, color: "#000", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.congregacao || (v.cristao === "Sim" ? "Cristão" : "Não frequenta igreja")}</p>
               </div>
               <span style={{ fontSize: 15, color: "#000" }}>{brDate(v.data_visita).slice(0, 5)}</span>
+              <button type="button" className="btn-icon" aria-label={`Excluir ${v.nome}`} onClick={() => setParaExcluir(v)}><Trash2 className="i s18" aria-hidden="true" /></button>
             </div>
           ))}
         </div>
@@ -129,6 +148,7 @@ export default function VisitantesMobile() {
                 {igrejas.map((i) => <option key={i.id_igreja} value={i.id_igreja}>{i.nome}</option>)}
               </select>
             </EditRow>
+            <CamposConsentimento id="v-cons" forma={d.forma} em={d.em} onForma={(v) => setD((x) => ({ ...x, forma: v }))} onEm={(v) => setD((x) => ({ ...x, em: v }))} />
           </div>
         </div>
         <div className="mx-f">
@@ -136,6 +156,8 @@ export default function VisitantesMobile() {
           <button type="submit" className="btn pri" disabled={!d.nome.trim() || enviando}>Cadastrar</button>
         </div>
       </Modal>
+      <ConfirmDialog open={!!paraExcluir} onCancel={() => setParaExcluir(null)} onConfirm={excluir} title="Excluir visitante?"
+        message={<>“{paraExcluir?.nome}” será apagado do sistema. Essa ação não pode ser desfeita.</>} />
     </MobileShell>
   );
 }

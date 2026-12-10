@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast, ToastContainer } from "react-toastify";
-import { ArrowDownLeft, ArrowUpRight, Calendar, Eye, EyeOff, FileText, Info, Lock, Pencil, Plus, ReceiptText, Tag, User, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Calendar, ChartColumn, Eye, EyeOff, FileText, Info, Lock, Pencil, Plus, ReceiptText, Tag, User, Wallet } from "lucide-react";
 
 import ReciboModal from "@/app/components/recibo/Recibo";
 import { EditRow, Modal, ViewRow } from "@/app/components/ui/Modal";
@@ -196,7 +196,8 @@ export default function Financeiro() {
     >
       <div className="toolbar" style={{ justifyContent: "flex-end", marginTop: -12 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-          <Link href="/pages/relatorio" className="btn" style={{ minHeight: 48 }}><FileText className="i s20" aria-hidden="true" />Ver relatório</Link>
+          <Link href="/pages/informe" className="btn" style={{ minHeight: 48 }}><FileText className="i s20" aria-hidden="true" />Informe anual</Link>
+          <Link href="/pages/relatorio" className="btn" style={{ minHeight: 48 }}><ChartColumn className="i s20" aria-hidden="true" />Ver relatório</Link>
           <button type="button" className="btn-add" onClick={novo}><Plus className="i s20" aria-hidden="true" />Nova Movimentação</button>
         </div>
       </div>

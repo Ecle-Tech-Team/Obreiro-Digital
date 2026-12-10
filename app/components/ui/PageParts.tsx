@@ -17,13 +17,13 @@ export function useClickOutside(ref: React.RefObject<HTMLElement | null>, onOuts
 type Crumb = { label: string; href?: string };
 
 // Estrutura das telas do Pastor: menu lateral, trilha, título (com menu opcional) e conteúdo.
-export function PageShell({ crumbs, title, titleLinks, titleExtra, titleAside, children, after }: {
-  crumbs: Crumb[]; title: string; titleLinks?: Crumb[]; titleExtra?: React.ReactNode; titleAside?: React.ReactNode; children: React.ReactNode; after?: React.ReactNode;
+export function PageShell({ crumbs, title, subtitle, titleLinks, titleExtra, titleAside, children, after }: {
+  crumbs: Crumb[]; title: string; subtitle?: React.ReactNode; titleLinks?: Crumb[]; titleExtra?: React.ReactNode; titleAside?: React.ReactNode; children: React.ReactNode; after?: React.ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useClickOutside(ref, useCallback(() => setAberto(false), []));
-  const titleRow = (
+  const linha = (
     <div className="ttl-row" ref={ref}>
       <h1 className="ptitle">{title}</h1>
       {titleExtra}
@@ -37,6 +37,7 @@ export function PageShell({ crumbs, title, titleLinks, titleExtra, titleAside, c
       )}
     </div>
   );
+  const titleRow = subtitle ? <div>{linha}<p className="psub">{subtitle}</p></div> : linha;
   return (
     <div className="min-h-screen bg-fundo">
       <div className="flex flex-col lg:flex-row">
@@ -53,7 +54,7 @@ export function PageShell({ crumbs, title, titleLinks, titleExtra, titleAside, c
               ))}
             </nav>
             {titleAside ? (
-              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: subtitle ? "flex-end" : "center", justifyContent: "space-between", gap: 16 }}>
                 {titleRow}
                 {titleAside}
               </div>
