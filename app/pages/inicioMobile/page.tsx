@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar, ChevronRight, Package, Users } from "lucide-react";
+import { Calendar, CalendarCheck, ChevronRight, Package, Users } from "lucide-react";
 
 import { MobileShell } from "@/app/components/mobile/MobileParts";
 import api from "@/app/api/api";
@@ -25,11 +25,19 @@ function Mais({ href }: { href: string }) {
 
 export default function InicioMobile() {
   const [saudacao, setSaudacao] = useState("");
+  const [escalas, setEscalas] = useState<{ pend: number; total: number } | null>(null);
   const [t, setT] = useState<Totais>({ eventos: null, visitantes: null, entregues: null, andamento: null, recusados: null, pedidos: null });
 
   useEffect(() => {
     const nome = (sessionStorage.getItem("nome") || "").trim().split(/\s+/)[0];
     setSaudacao(`A Paz ${sessionStorage.getItem("cargo") || ""} ${nome}!`.replace(/\s+/g, " "));
+    api.get("/escala/minhas")
+      .then(({ data }) => {
+        const itens: { status: string }[] = Array.isArray(data?.itens) ? data.itens : [];
+        const visitas: { status: string }[] = Array.isArray(data?.visitas) ? data.visitas : [];
+        setEscalas({ pend: itens.filter((i) => i.status === "pend").length + visitas.filter((v) => v.status === "sem").length, total: itens.length + visitas.length });
+      })
+      .catch(() => setEscalas(null));
     const igreja = sessionStorage.getItem("id_igreja");
     if (!igreja) return;
     Promise.all([
@@ -48,6 +56,15 @@ export default function InicioMobile() {
         <h1 className="t1" style={{ fontSize: 24 }}>{saudacao}</h1>
         <p style={{ marginTop: 8, fontSize: 16, lineHeight: 1.35 }}>Veja as principais informações sobre a sua igreja:</p>
       </section>
+
+      <div className="card mc">
+        <h4><CalendarCheck className="i" style={{ color: "#2D6A4F" }} aria-hidden="true" />Minhas escalas</h4>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "4px 12px" }}>
+          <div><p className="l">Esperando sua resposta</p><p className="v">{escalas ? escalas.pend : "—"}</p></div>
+          <div><p className="l">Próximos cultos e visitas</p><p className="v">{escalas ? escalas.total : "—"}</p></div>
+        </div>
+        <Mais href="/pages/escalasMobile" />
+      </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 16 }}>
         <div className="card mc">

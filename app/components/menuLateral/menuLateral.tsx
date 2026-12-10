@@ -10,6 +10,8 @@ import { isMatriz } from "@/app/utils/auth";
 import {
   Home,
   Calendar,
+  CalendarCheck,
+  Bus,
   Users,
   Church,
   DollarSign,
@@ -60,6 +62,18 @@ export default function MenuLateral() {
       href: "/pages/eventos",
       label: "Eventos",
       icon: Calendar,
+    },
+    {
+      href: "/pages/escalas",
+      label: "Escalas",
+      icon: CalendarCheck,
+      onlyPastor: true,
+    },
+    {
+      href: "/pages/congregar",
+      label: "Congregar",
+      icon: Bus,
+      onlyPastor: true,
     },
     {
       href: "/pages/igrejas",

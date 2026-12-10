@@ -947,3 +947,72 @@ fieldset.inc legend{padding:0 6px}
 @media (max-width:1023px){
   .kb{grid-template-columns:repeat(4,minmax(240px,82vw))}
 }
+
+/* Escalas (canvas: Escalas e Minhas escalas) */
+.chks{display:flex;flex-direction:column}
+.chks .chk{min-height:44px;border-bottom:1px solid #eef2f7}
+.chks .chk:last-child{border-bottom:0}
+.esc{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.esc-h{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #f1f5f9}
+.esc-h > div{flex:1;min-width:0}
+.esc-r{position:relative;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;align-items:center;gap:12px;min-height:58px;padding:8px 20px;border-bottom:1px solid #f1f5f9;font-size:15px;color:#0f172a;transition:background .15s}
+.esc-r:hover{background:var(--marca-50)}
+.esc-r .tag{position:relative;z-index:1}
+.esc-r:last-child{border-bottom:0}
+.esc-f{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#64748b}
+.esc-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;background:#fafbfc;font-size:14px;color:#64748b}
+.esc-foot .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.fn-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 40px;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eef2f7}
+.fn-r:last-child{border-bottom:0}
+.part{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eef2f7}
+.part:last-child{border-bottom:0}
+.part .btn{min-height:40px;padding:8px 14px;font-size:14px;flex:none}
+.fn-r .mx-x{margin:0}
+.fn-av{grid-column:2 / -1;margin-top:-4px;font-size:13px;color:#a15c07}
+.sub-busca{flex:none;margin:6px 0 2px}
+.pf-acao{align-self:flex-start;margin-top:-6px;padding-left:0}
+.me-card{display:flex;flex-direction:column;gap:14px;padding:16px}
+.me-card .me-h{display:flex;align-items:center;gap:12px}
+.me-card .me-h > div{flex:1;min-width:0}
+.me-card .bd-n{white-space:normal}
+.me-card .me-f{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:#0f172a}
+.me-card .me-a{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:639px){
+  .esc-r{grid-template-columns:minmax(0,1fr) auto;padding:10px 16px}
+  .esc-r .esc-f{grid-column:1 / -1}
+  .esc-h{padding:14px 16px}
+  .esc-foot{padding:12px 16px}
+  .fn-r{grid-template-columns:minmax(0,1fr) 40px}
+  .fn-r > select:nth-child(2){grid-column:1;grid-row:2}
+}
+
+/* Congregar: visitas entre igrejas (canvas: Escalas, aba Congregar) */
+.vis{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px 20px}
+.vis-m{flex:1 1 320px;min-width:0}
+.rota{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 17px/1.3 var(--font-poppins),sans-serif;color:#0f172a}
+.rota .i{width:18px;height:18px;color:var(--marca)}
+.vis-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:14px;color:#64748b}
+.vis-meta span{display:inline-flex;align-items:center;gap:6px}
+.vis-meta .i{width:16px;height:16px}
+.vis-a{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vis-a .btn{min-height:40px;padding:8px 14px;font-size:14px}
+.tag-dir{background:#f1f5f9;color:#334155}
+.rod-w{overflow-x:auto;padding:6px 0 0}
+.rod{width:100%;min-width:640px;border-collapse:collapse;font-size:14px}
+.rod th,.rod td{padding:8px 10px;border-bottom:1px solid #f1f5f9;text-align:left;vertical-align:middle}
+.rod tr:last-child th,.rod tr:last-child td{border-bottom:0}
+.rod thead th{font:600 13px var(--font-poppins),sans-serif;color:#64748b}
+.rod tbody th{font-weight:800;color:#0f172a;white-space:nowrap}
+.rod-c{display:flex;flex-direction:column;gap:2px;width:100%;padding:8px 10px;border:0;border-radius:10px;background:var(--marca-50);color:var(--marca-600);font:800 14px var(--font-nunito),sans-serif;text-align:left;cursor:pointer}
+.rod-c small{font-size:12px;font-weight:700;color:#475569}
+.rod-c.pend{background:#fff7e0;color:#8a5a00}
+.rod-add{display:inline-flex;align-items:center;gap:6px;width:100%;min-height:44px;padding:0 10px;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;color:#64748b;font:700 13px var(--font-nunito),sans-serif;cursor:pointer}
+.rod-add:hover{border-color:var(--marca);color:var(--marca)}
+.rod-add .i{width:16px;height:16px}
+.pedido-v{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:18px 20px;border:1px solid #f1d9a6;background:#fffaf0}
+.pedido-v .bd-d{background:#fff7e0;color:#8a5a00}
+.pedido-v > div{flex:1 1 320px;min-width:0}
+.pedido-v .vis-a .btn{min-height:44px}
+.sec-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.pedido-v .ed-l{color:#8a5a00}
+.vis-sug{margin-top:8px;font-size:14px;color:#8a5a00}
