@@ -18,6 +18,7 @@ import {
   Settings,
   CreditCard,
   Mail,
+  UserPlus,
   Menu,
   X,
 } from "lucide-react";
@@ -71,6 +72,11 @@ export default function MenuLateral() {
       label: "Membros",
       icon: Users,
       hideForMatriz: true,
+    },
+    {
+      href: "/pages/visitantes",
+      label: "Visitantes",
+      icon: UserPlus,
     },
     {
       href: "/pages/cartas",
