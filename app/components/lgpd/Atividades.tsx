@@ -10,6 +10,7 @@ const dia = fmt({ day: "2-digit", month: "2-digit", year: "numeric" });
 const hora = fmt({ hour: "2-digit", minute: "2-digit" });
 const quando = (iso: string) => `${dia(iso)} ${hora(iso)}`;
 // O alvo é guardado só pelo id: lançamento no recibo, membro/visitante nas outras ações.
+// A carta já traz o número no detalhe.
 const alvo = (a: Atividade) => (a.acao === "recibo.emitir" ? "Lançamento" : a.acao.startsWith("visitante") ? "Visitante" : "Membro");
 
 export function Atividades({ itens }: { itens: Atividade[] | null }) {
@@ -20,7 +21,7 @@ export function Atividades({ itens }: { itens: Atividade[] | null }) {
       {itens.map((a) => (
         <li key={a.id_auditoria}>
           <time dateTime={a.criado_em}>{quando(a.criado_em)}</time>
-          <span><b>{a.usuario ?? "Usuário removido"}</b> · {a.descricao}{a.detalhe ? ` (${a.detalhe})` : ""}{a.alvo_id ? <small>{alvo(a)} nº {a.alvo_id}</small> : null}</span>
+          <span><b>{a.usuario ?? "Usuário removido"}</b> · {a.descricao}{a.detalhe ? ` (${a.detalhe})` : ""}{a.alvo_id && !a.acao.startsWith("carta") ? <small>{alvo(a)} nº {a.alvo_id}</small> : null}</span>
         </li>
       ))}
     </ul>

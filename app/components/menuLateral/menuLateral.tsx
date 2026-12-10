@@ -17,6 +17,7 @@ import {
   Package,
   Settings,
   CreditCard,
+  Mail,
   Menu,
   X,
 } from "lucide-react";
@@ -28,6 +29,7 @@ type MenuItem = {
   onlyMatriz?: boolean;
   hideForMatriz?: boolean;
   onlyPastorMatriz?: boolean;
+  onlyPastor?: boolean;
 };
 
 export default function MenuLateral() {
@@ -71,6 +73,12 @@ export default function MenuLateral() {
       hideForMatriz: true,
     },
     {
+      href: "/pages/cartas",
+      label: "Cartas",
+      icon: Mail,
+      onlyPastor: true,
+    },
+    {
       href: "/pages/financeiro",
       label: "Financeiro",
       icon: DollarSign,
@@ -107,6 +115,7 @@ export default function MenuLateral() {
     if (item.onlyMatriz && !matriz) return false;
     if (item.hideForMatriz && matriz) return false;
     if (item.onlyPastorMatriz && cargo !== "Pastor Matriz") return false;
+    if (item.onlyPastor && cargo !== "Pastor" && cargo !== "Pastor Matriz") return false;
     return true;
   });
 
