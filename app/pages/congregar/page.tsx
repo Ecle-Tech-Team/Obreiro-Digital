@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast, ToastContainer } from "react-toastify";
-import { ArrowRight, Building2, Bus, CalendarDays, CircleUserRound, Clock, Info, Lock, MessageCircle, Plus, TextQuote, Users } from "lucide-react";
+import { ArrowRight, Building2, Bus, CalendarDays, CircleUserRound, Clock, Info, Lock, MessageCircle, Plus, TextQuote, UserPlus, Users, X } from "lucide-react";
 
 import { diaMes, horaCurta, iniciais, semana } from "@/app/components/escalas/datas";
 import { whatsapp } from "@/app/components/recibo/Recibo";
@@ -20,7 +20,7 @@ import "react-toastify/dist/ReactToastify.css";
 
 type St = "aguarda" | "ok" | "sugerida" | "cancelada";
 type Transp = "carro" | "van" | "onibus";
-type Part = { id_part: number; id_membro: number; nome: string; celular: string | null; status: "sem" | "vai" | "nao" };
+type Part = { id_part: number; id_membro: number; nome: string; celular: string | null; status: "sem" | "vai" | "nao"; lider: boolean; adicionado: boolean; refazer: boolean };
 type Visita = {
   id_visita: number; dir: "vai" | "vem"; outra: string; id_departamento: number | null; dep_nome: string; data: string; hora: string; ocasiao: string;
   lider: string | null; transporte: Transp; saida: string | null; status: St; sug_data: string | null; sug_hora: string | null;
@@ -50,7 +50,7 @@ function situacao(v: Visita): [string, string] {
 const novaVazia = (): Nova => ({ id_departamento: "", id_destino: "", data: "", hora: "19:00", ocasiao: "", id_lider: "", transporte: "van", saida: "", pedir: true, perguntar: true });
 
 const lembrete = (v: Visita, p: Part) =>
-  `Olá, ${primeiroNome(p.nome)}! Lembrete da visita do departamento ${v.dep_nome} à ${v.outra}: ${semana(v.data).toLowerCase()}, ${ddmm(v.data)}, às ${horaCurta(v.hora)} (${v.ocasiao}). Transporte: ${TRANSP[v.transporte]}${v.saida ? `, ${v.saida}` : ""}. Responda no app do Ceifeiro se você vai. Deus abençoe!`;
+  `Olá, ${primeiroNome(p.nome)}! Lembrete da visita do departamento ${v.dep_nome} à ${v.outra}: ${semana(v.data).toLowerCase()}, ${ddmm(v.data)}, às ${horaCurta(v.hora)} (${v.ocasiao}). Transporte: ${TRANSP[v.transporte]}${v.saida ? `, ${v.saida}` : ""}. Pode confirmar se você vai? Deus abençoe!`;
 
 export default function Congregar() {
   const [painel, setPainel] = useState<Painel | null>(null);
@@ -64,6 +64,7 @@ export default function Congregar() {
   const [avisar, setAvisar] = useState<number | null>(null);
   const [cancelar, setCancelar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [novaPessoa, setNovaPessoa] = useState("");
   const hoje = hojeIso();
 
   const carregar = useCallback(async () => {
@@ -142,7 +143,25 @@ export default function Congregar() {
   const semRede = painel && !painel.rede.length;
   const setN = (k: keyof Nova) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setNova((n) => n && { ...n, [k]: e.target.value });
   const quemVai = (v: Visita) => (v.participantes ?? []).filter((p) => p.status !== "nao");
-  const resumoPart = (v: Visita) => [v.vao === 1 ? "1 confirmou no app" : `${v.vao} confirmaram no app`, v.nao ? `${v.nao} não vai` : "", v.sem ? `${v.sem} sem resposta` : ""].filter(Boolean).join(" · ");
+  const resumoPart = (v: Visita) => [v.vao === 1 ? "1 vai" : `${v.vao} vão`, v.nao ? `${v.nao} não ${v.nao === 1 ? "vai" : "vão"}` : "", v.sem ? `${v.sem} sem resposta` : ""].filter(Boolean).join(" · ");
+
+  // Presença marcada à mão pelo pastor (para quem não tem o app), pessoas postas na lista e tiradas dela.
+  const marcarPresenca = (v: Visita, p: Part, status: Part["status"]) => acao(async () => {
+    await api.put(`/visita/${v.id_visita}/participante/${p.id_part}`, { status });
+    await carregar();
+  }, "Não foi possível marcar a presença.");
+  const porNaLista = (v: Visita) => acao(async () => {
+    await api.post(`/visita/${v.id_visita}/participante`, { id_membro: Number(novaPessoa) });
+    const nome = membros.find((m) => m.id_membro === Number(novaPessoa))?.nome ?? "A pessoa";
+    setNovaPessoa("");
+    await carregar();
+    toast.success(`${primeiroNome(nome)} entrou na lista de quem vai`, toastConfig);
+  }, "Não foi possível pôr a pessoa na lista.");
+  const tirarDaLista = (v: Visita, p: Part) => acao(async () => {
+    await api.delete(`/visita/${v.id_visita}/participante/${p.id_part}`);
+    await carregar();
+  }, "Não foi possível tirar a pessoa da lista.");
+  const subPart = (p: Part) => (p.lider ? "Líder da visita" : p.refazer ? "A data mudou: perguntado de novo" : p.adicionado ? "Posto na lista à mão" : "");
 
   return (
     <PageShell
@@ -152,7 +171,7 @@ export default function Congregar() {
       titleAside={<button type="button" className="btn-add" disabled={!painel || !!semRede} onClick={() => setNova(novaVazia())}><Plus className="i s20" aria-hidden="true" />Nova visita</button>}
       after={(
         <>
-          <Modal open={!!vd && !data} onClose={() => setSel(null)} size="lg" title={vd ? rota(vd) : ""} subtitle={vd ? dataLonga(vd) : ""}>
+          <Modal open={!!vd && !data} onClose={() => { setSel(null); setNovaPessoa(""); }} size="lg" title={vd ? rota(vd) : ""} subtitle={vd ? dataLonga(vd) : ""}>
             {vd && (
               <>
                 <div className="mx-b">
@@ -174,11 +193,32 @@ export default function Congregar() {
                     <div>
                       <div className="sec-row" style={{ marginBottom: 4 }}><p className="ed-l">Quem vai</p><span className="list-n">{resumoPart(vd)}</span></div>
                       <div className="vw" style={{ padding: "0 16px" }}>
-                        {!(vd.participantes ?? []).length && <p className="list-n" style={{ padding: "12px 0" }}>Ninguém foi perguntado no app.</p>}
+                        {!(vd.participantes ?? []).length && <p className="list-n" style={{ padding: "12px 0" }}>Ninguém na lista ainda.</p>}
                         {(vd.participantes ?? []).map((p) => (
-                          <div key={p.id_part} className="part"><div className="mb"><span className="av" aria-hidden="true">{iniciais(p.nome)}</span><span className="mb-t" style={{ color: "#0f172a", fontWeight: 800 }}>{p.nome}</span></div><span className={PST[p.status][1]}>{PST[p.status][0]}</span></div>
+                          <div key={p.id_part} className="part">
+                            <div className="mb">
+                              <span className="av" aria-hidden="true">{iniciais(p.nome)}</span>
+                              <div><p className="mb-n"><span className="mb-t" style={{ color: "#0f172a", fontWeight: 800 }}>{p.nome}</span></p>{subPart(p) && <p className="mb-c">{subPart(p)}</p>}</div>
+                            </div>
+                            <div className="part-a">
+                              <select className={`pres pres-${p.status}`} aria-label={`Presença de ${p.nome}`} value={p.status} disabled={ocupado} onChange={(e) => marcarPresenca(vd, p, e.target.value as Part["status"])}>
+                                <option value="vai">Vai</option><option value="nao">Não vai</option><option value="sem">Sem resposta</option>
+                              </select>
+                              {p.adicionado && !p.lider && <button type="button" className="mx-x" aria-label={`Tirar ${p.nome} da lista`} disabled={ocupado} onClick={() => tirarDaLista(vd, p)}><X className="i" aria-hidden="true" /></button>}
+                            </div>
+                          </div>
                         ))}
                       </div>
+                      {vd.status !== "cancelada" && (
+                        <div className="part-add">
+                          <select className="ed-in" aria-label="Pôr alguém na lista" value={novaPessoa} onChange={(e) => setNovaPessoa(e.target.value)}>
+                            <option value="">Pôr mais alguém na lista…</option>
+                            {membros.filter((m) => !(vd.participantes ?? []).some((p) => p.id_membro === m.id_membro)).map((m) => <option key={m.id_membro} value={m.id_membro}>{m.nome}</option>)}
+                          </select>
+                          <button type="button" className="btn" disabled={!novaPessoa || ocupado} onClick={() => porNaLista(vd)}><UserPlus className="i s18" aria-hidden="true" />Pôr na lista</button>
+                        </div>
+                      )}
+                      <p className="list-n" style={{ marginTop: 8 }}>Quem não tem o app: marque aqui o que a pessoa respondeu.</p>
                     </div>
                   )}
                 </div>

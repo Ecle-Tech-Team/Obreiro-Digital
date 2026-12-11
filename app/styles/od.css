@@ -1016,3 +1016,21 @@ fieldset.inc legend{padding:0 6px}
 .sec-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .pedido-v .ed-l{color:#8a5a00}
 .vis-sug{margin-top:8px;font-size:14px;color:#8a5a00}
+
+/* Quem vai: presença marcada à mão */
+.part-a{display:flex;align-items:center;gap:6px;flex:none}
+.part-a .mx-x{margin:0}
+.pres{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:6px 28px 6px 12px;font:800 13px/1.3 var(--font-nunito),sans-serif;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='currentColor' stroke-width='2.5' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.pres-vai{background-color:#e7f8e8;color:#166b1a}
+.pres-nao{background-color:#f1f5f9;color:#475569}
+.pres-sem{background-color:#fff7e0;color:#8a5a00}
+.pres:focus-visible{outline:2px solid var(--marca);outline-offset:2px}
+.part-add{display:flex;gap:8px;margin-top:10px}
+.part-add .ed-in{flex:1;min-width:0}
+.part-add .btn{flex:none;min-height:44px}
+@media (max-width:560px){.part{flex-wrap:wrap}.part-a{margin-left:auto}.part-add{flex-direction:column}}
+.me-sit{font-size:13px;color:#8a5a00;font-weight:700}
+.me-sit.ok{color:#166b1a}
+.me-aviso{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:#fff7e0;color:#8a5a00;font-size:14px;font-weight:700}
+.me-aviso .i{flex:none;margin-top:2px}

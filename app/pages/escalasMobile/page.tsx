@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { toast, ToastContainer } from "react-toastify";
-import { ChevronLeft, Info } from "lucide-react";
+import { CalendarDays, ChevronLeft, Info } from "lucide-react";
 
 import { MobileShell } from "@/app/components/mobile/MobileParts";
 import { diaMes, horaCurta, naFuncao, semana } from "@/app/components/escalas/datas";
@@ -20,11 +20,13 @@ import "react-toastify/dist/ReactToastify.css";
 type Status = "pend" | "ok" | "troca";
 type Item = { id_item: number; funcao: string; status: Status; motivo: string | null; titulo: string; data: string; hora: string };
 type Presenca = "sem" | "vai" | "nao";
-type Visita = { id_part: number; status: Presenca; dep_nome: string; data: string; hora: string; ocasiao: string; transporte: "carro" | "van" | "onibus"; saida: string | null; destino: string; responder_ate: string };
+type Visita = { id_part: number; status: Presenca; refazer: boolean; situacao: "aguarda" | "ok" | "sugerida"; dep_nome: string; data: string; hora: string; ocasiao: string; transporte: "carro" | "van" | "onibus"; saida: string | null; destino: string; responder_ate: string };
 type Dados = { vinculado: boolean; cod_membro: string | null; itens: Item[]; visitas?: Visita[] };
 
 const ST: Record<Status, [string, string]> = { ok: ["Confirmado", "tag tag-ok"], pend: ["Aguardando você", "tag tag-and"], troca: ["Troca pedida", "tag tag-rec"] };
 const VST: Record<Presenca, [string, string]> = { vai: ["Você vai", "tag tag-ok"], nao: ["Você não vai", "tag tag-off"], sem: ["", "tag tag-and"] };
+// Situação da visita entre as igrejas, para o obreiro saber se a data ainda pode mudar.
+const SIT: Record<Visita["situacao"], string> = { aguarda: "Esperando a congregação confirmar a data", ok: "Data confirmada pela congregação", sugerida: "A congregação sugeriu outra data: pode mudar" };
 const TRANSP = { carro: "Carro próprio", van: "Van da igreja", onibus: "Ônibus fretado" };
 const toastConfig = { position: "top-center" as const, autoClose: 1800, theme: "colored" as const };
 
@@ -63,6 +65,7 @@ export default function MinhasEscalas() {
     try {
       await api.put(`/escala/minhas/visita/${v.id_part}`, { acao });
       setDados((d) => d && { ...d, visitas: (d.visitas ?? []).map((x) => (x.id_part === v.id_part ? { ...x, status: acao } : x)) });
+      setDados((d) => d && { ...d, visitas: (d.visitas ?? []).map((x) => (x.id_part === v.id_part ? { ...x, refazer: false } : x)) });
       toast.success(acao === "vai" ? "Você entrou na lista de quem vai" : "Avisamos o líder que você não vai", toastConfig);
     } catch (e) {
       toast.error(apiMessage(e, "Não foi possível enviar a resposta."), toastConfig);
@@ -120,6 +123,9 @@ export default function MinhasEscalas() {
                   <p className="list-n">{TRANSP[v.transporte]}{v.saida ? ` · ${v.saida}` : ""}</p>
                 </div>
               </div>
+              {v.refazer
+                ? <p className="me-aviso"><CalendarDays className="i" aria-hidden="true" />A data mudou para {semana(v.data).toLowerCase()}, {brDate(v.data).slice(0, 5)}, às {horaCurta(v.hora)}. Responda de novo.</p>
+                : <p className={`me-sit${v.situacao === "ok" ? " ok" : ""}`}>{SIT[v.situacao]}</p>}
               <div className="me-f">
                 <span>Visita do departamento <b>{v.dep_nome}</b></span>
                 <span className={cls}>{st}</span>
