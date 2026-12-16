@@ -21,6 +21,7 @@ import {
   CreditCard,
   Mail,
   UserPlus,
+  Smartphone,
   Menu,
   X,
 } from "lucide-react";
@@ -86,6 +87,12 @@ export default function MenuLateral() {
       label: "Membros",
       icon: Users,
       hideForMatriz: true,
+    },
+    {
+      href: "/pages/acessoApp",
+      label: "Acesso ao app",
+      icon: Smartphone,
+      onlyPastor: true,
     },
     {
       href: "/pages/visitantes",
