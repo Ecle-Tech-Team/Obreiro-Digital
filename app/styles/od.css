@@ -1270,3 +1270,14 @@ fieldset.inc legend{padding:0 6px}
 .ma .toast,.ob .toast{display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:14px;background:#0f172a;color:#fff;font:700 15px var(--font-nunito),sans-serif;line-height:1.4;box-shadow:0 12px 32px -12px rgba(15,23,42,.45)}
 .ma .toast.success,.ob .toast.success{background:#22503C}
 .ma .toast.error,.ob .toast.error{background:#b42318}
+/* Orçamento */
+.bar.warn i{background:#c98a00}
+.bar.over i{background:#b42318}
+.orc-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 12px;font-size:15px;color:#0f172a}
+.orc-h small{font-size:14px;color:#64748b}
+.orc-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#64748b}
+.orc-in{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #eef2f7;font-size:15px;color:#0f172a}
+.orc-in:last-child{border-bottom:0}
+.orc-in .ed-in{text-align:right}
+.orc-tot{display:flex;justify-content:space-between;padding:12px 16px;border-radius:12px;background:#f5f7fa;font-weight:800;color:#0f172a}
+@media (max-width:480px){.orc-in{grid-template-columns:minmax(0,1fr) 120px}}

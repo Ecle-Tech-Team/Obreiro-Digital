@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast, ToastContainer } from "react-toastify";
-import { ArrowDownLeft, ArrowUpRight, Calendar, ChartColumn, Eye, EyeOff, FileText, Info, Lock, Pencil, Plus, ReceiptText, Tag, User, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Calendar, ChartColumn, Eye, PieChart, EyeOff, FileText, Info, Lock, Pencil, Plus, ReceiptText, Tag, User, Wallet } from "lucide-react";
 
 import ReciboModal from "@/app/components/recibo/Recibo";
 import { EditRow, Modal, ViewRow } from "@/app/components/ui/Modal";
@@ -19,7 +19,11 @@ interface Membro { id_membro: number; nome: string }
 type Filtro = "todos" | "ent" | "sai";
 type Form = { tipo: "Entrada" | "Saída"; valor: string; categoria: string; data: string; descricao: string; id_membro: string };
 
-const CATEGORIAS = ["Oferta Simples", "Oferta Especial", "Dízimo", "Contribuição para Missões", "Contribuição para Obras"];
+// Cada tipo tem as suas categorias (Missões e Obras nos dois: a igreja recebe e repassa). Igual à API (categoriasFinancas.js).
+const CATEGORIAS = {
+  Entrada: ["Dízimo", "Oferta Simples", "Oferta Especial", "Contribuição para Missões", "Contribuição para Obras"],
+  "Saída": ["Aluguel e contas", "Manutenção e limpeza", "Eventos", "Ação social", "Material e escritório", "Contribuição para Missões", "Contribuição para Obras", "Outras despesas"],
+} as const;
 const OCULTO = "R$ ••••";
 const COLS = "130px minmax(0, 1fr) 200px";
 const toastConfig = { position: "top-center" as const, autoClose: 1800, theme: "colored" as const };
@@ -111,7 +115,9 @@ export default function Financeiro() {
   }
 
   // Categoria antiga (fora da lista atual) continua aparecendo para não ser trocada sem querer.
-  const categorias = form.categoria && !CATEGORIAS.includes(form.categoria) ? [form.categoria, ...CATEGORIAS] : CATEGORIAS;
+  const doTipo: readonly string[] = CATEGORIAS[form.tipo];
+  // Lançamento antigo (saída numa categoria de entrada) continua editável sem trocar a categoria.
+  const categorias = form.categoria && !doTipo.includes(form.categoria) ? [form.categoria, ...doTipo] : doTipo;
 
   if (semAcesso) {
     return (
@@ -159,7 +165,7 @@ export default function Financeiro() {
           <Modal open={modal === "form"} onClose={fechar} as="form" onSubmit={salvar} title={sel ? "Editar movimentação" : "Nova movimentação"} subtitle={sel ? "Corrija os dados do lançamento. O saldo é recalculado." : "Registre uma entrada ou saída do caixa."}>
             <div className="mx-b">
               <div className="chips" role="radiogroup" aria-label="Tipo">
-                {(["Entrada", "Saída"] as const).map((t) => <label key={t}><input type="radio" name="fm-tipo" value={t} checked={form.tipo === t} onChange={() => setForm({ ...form, tipo: t })} />{t}</label>)}
+                {(["Entrada", "Saída"] as const).map((t) => <label key={t}><input type="radio" name="fm-tipo" value={t} checked={form.tipo === t} onChange={() => setForm({ ...form, tipo: t, categoria: (CATEGORIAS[t] as readonly string[]).includes(form.categoria) || (sel?.tipo === t && sel.categoria === form.categoria) ? form.categoria : "" })} />{t}</label>)}
               </div>
               <label className="sr" htmlFor="fm-val">Valor</label>
               <input id="fm-val" className="ed-tit" inputMode="decimal" placeholder="R$ 0,00" maxLength={16} value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value.replace(/[^\d.,]/g, "") })} />
@@ -197,6 +203,7 @@ export default function Financeiro() {
       <div className="toolbar" style={{ justifyContent: "flex-end", marginTop: -12 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
           <Link href="/pages/informe" className="btn" style={{ minHeight: 48 }}><FileText className="i s20" aria-hidden="true" />Informe anual</Link>
+          <Link href="/pages/orcamento" className="btn" style={{ minHeight: 48 }}><PieChart className="i s20" aria-hidden="true" />Orçamento</Link>
           <Link href="/pages/relatorio" className="btn" style={{ minHeight: 48 }}><ChartColumn className="i s20" aria-hidden="true" />Ver relatório</Link>
           <button type="button" className="btn-add" onClick={novo}><Plus className="i s20" aria-hidden="true" />Nova Movimentação</button>
         </div>
